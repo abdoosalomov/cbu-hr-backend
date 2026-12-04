@@ -1,0 +1,52 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EnvironmentVariables, validateEnv } from './config/env.validation.js';
+import { HealthModule } from './health/health.module.js';
+import { LoggerModule, Params } from 'nestjs-pino';
+import type { Request, Response } from 'express';
+import { randomUUID } from 'node:crypto';
+import { APP_FILTER } from '@nestjs/core';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+
+const TRACE_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
+
+@Module({
+    imports: [
+        ConfigModule.forRoot({
+            isGlobal: true,
+            validate: validateEnv,
+        }),
+        HealthModule,
+        LoggerModule.forRootAsync({
+            inject: [ConfigService],
+            useFactory: (config: ConfigService<EnvironmentVariables, true>): Params<Request, Response> => {
+                const isDev = config.get('NODE_ENV', { infer: true }) === 'development';
+                return {
+                    pinoHttp: {
+                        quietReqLogger: true,
+                        level: isDev ? 'debug' : 'info',
+                        transport: isDev
+                            ? {
+                                  target: 'pino-pretty',
+                                  options: { singleLine: true },
+                              }
+                            : undefined,
+                        genReqId: (req, res) => {
+                            const incoming = req.headers['x-request-id'];
+                            const id = typeof incoming === 'string' && TRACE_ID_PATTERN.test(incoming) ? incoming : randomUUID();
+                            res.setHeader('X-Request-Id', id);
+                            return id;
+                        },
+                        customAttributeKeys: { reqId: 'traceId' },
+                        autoLogging: {
+                            ignore: (req) => req.url === '/api/health',
+                        },
+                        redact: ['req.headers.authorization'],
+                    },
+                };
+            },
+        }),
+    ],
+    providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
+})
+export class AppModule {}

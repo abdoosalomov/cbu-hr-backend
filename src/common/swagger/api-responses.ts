@@ -10,6 +10,7 @@ const ERROR_DESCRIPTIONS: Partial<Record<HttpStatus, string>> = {
     [HttpStatus.FORBIDDEN]: 'Not allowed',
     [HttpStatus.NOT_FOUND]: 'Not found',
     [HttpStatus.CONFLICT]: 'Conflicts with existing data',
+    [HttpStatus.TOO_MANY_REQUESTS]: 'Rate limit exceeded, see the Retry-After header',
 };
 
 export function ApiDataResponse(model: Type<unknown>, status: HttpStatus = HttpStatus.OK) {

@@ -2,12 +2,14 @@ import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiTags } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService, HealthIndicatorService, PrismaHealthIndicator } from '@nestjs/terminus';
+import { SkipThrottle } from '@nestjs/throttler';
 import { SkipEnvelope } from '../common/decorators/skip-envelope.decorator.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @ApiTags('health')
 @SkipEnvelope()
+@SkipThrottle({ default: true })
 @Controller('health')
 export class HealthController {
     constructor(

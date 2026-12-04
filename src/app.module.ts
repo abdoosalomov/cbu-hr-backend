@@ -6,18 +6,23 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { LoggerModule, Params } from 'nestjs-pino';
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
-import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
-import { TRACE_ID_PATTERN } from './config/global-constants.js';
+import { RATE_LIMIT, TRACE_ID_PATTERN } from './config/global-constants.js';
 
 @Module({
     imports: [
         ConfigModule.forRoot({
             isGlobal: true,
             validate: validateEnv,
+        }),
+        ThrottlerModule.forRoot({
+            throttlers: [{ name: 'default', ...RATE_LIMIT }],
+            errorMessage: 'Too many requests, try again later',
         }),
         PrismaModule,
         AuthModule,
@@ -54,6 +59,7 @@ import { TRACE_ID_PATTERN } from './config/global-constants.js';
         }),
     ],
     providers: [
+        { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
         { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
     ],

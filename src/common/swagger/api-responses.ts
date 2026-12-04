@@ -2,6 +2,7 @@ import { applyDecorators, HttpStatus, type Type } from '@nestjs/common';
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 
 import { ErrorResponseDto } from '../dto/error-response.dto.js';
+import { PageMetaDto } from '../pagination/page-meta.dto.js';
 
 const ERROR_DESCRIPTIONS: Partial<Record<HttpStatus, string>> = {
     [HttpStatus.BAD_REQUEST]: 'Validation failed',
@@ -20,6 +21,23 @@ export function ApiDataResponse(model: Type<unknown>, status: HttpStatus = HttpS
                 type: 'object',
                 required: ['data'],
                 properties: { data: { $ref: getSchemaPath(model) } },
+            },
+        }),
+    );
+}
+
+export function ApiPaginatedResponse(model: Type<unknown>) {
+    return applyDecorators(
+        ApiExtraModels(model, PageMetaDto),
+        ApiResponse({
+            status: HttpStatus.OK,
+            schema: {
+                type: 'object',
+                required: ['data', 'meta'],
+                properties: {
+                    data: { type: 'array', items: { $ref: getSchemaPath(model) } },
+                    meta: { $ref: getSchemaPath(PageMetaDto) },
+                },
             },
         }),
     );

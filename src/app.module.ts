@@ -10,6 +10,7 @@ import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor.js';
 import { AuthModule } from './auth/auth.module.js';
+import { UsersModule } from './users/users.module.js';
 import { TRACE_ID_PATTERN } from './config/global-constants.js';
 
 @Module({
@@ -20,6 +21,7 @@ import { TRACE_ID_PATTERN } from './config/global-constants.js';
         }),
         PrismaModule,
         AuthModule,
+        UsersModule,
         HealthModule,
         LoggerModule.forRootAsync({
             inject: [ConfigService],

@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { map, Observable } from 'rxjs';
 
 import { SKIP_ENVELOPE_KEY } from '../decorators/skip-envelope.decorator.js';
+import { Paginated } from '../pagination/paginated.js';
 
 @Injectable()
 export class ResponseEnvelopeInterceptor implements NestInterceptor {
@@ -16,6 +17,12 @@ export class ResponseEnvelopeInterceptor implements NestInterceptor {
 
         if (skip) return next.handle();
 
-        return next.handle().pipe(map((data: unknown) => ({ data })));
+        return next
+            .handle()
+            .pipe(
+                map((result: unknown) =>
+                    result instanceof Paginated ? { data: result.items, meta: result.meta } : { data: result },
+                ),
+            );
     }
 }

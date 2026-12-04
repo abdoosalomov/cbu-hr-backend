@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import { BCRYPT_SALT } from '../config/global-constants.js';
 import { Prisma, UserStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { JwtPayload } from './auth.types.js';
 import type { LoginResponseDto } from './dto/login-response.dto.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { RegisterResponseDto } from './dto/register-response.dto.js';
@@ -53,11 +54,8 @@ export class AuthService {
         if (user.status === UserStatus.PENDING) throw new ForbiddenException('Account is pending approval');
         if (user.status === UserStatus.BLOCKED) throw new ForbiddenException('Account is blocked');
 
-        const token = await this.jwt.signAsync({
-            sub: user.id,
-            login: user.login,
-            role: user.role,
-        });
+        const payload: JwtPayload = { sub: user.id };
+        const token = await this.jwt.signAsync(payload);
 
         return {
             token,

@@ -2,13 +2,13 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EnvironmentVariables, validateEnv } from './config/env.validation.js';
 import { HealthModule } from './health/health.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 import { LoggerModule, Params } from 'nestjs-pino';
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
-
-const TRACE_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
+import { TRACE_ID_PATTERN } from './config/global-constants.js';
 
 @Module({
     imports: [
@@ -16,6 +16,7 @@ const TRACE_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
             isGlobal: true,
             validate: validateEnv,
         }),
+        PrismaModule,
         HealthModule,
         LoggerModule.forRootAsync({
             inject: [ConfigService],

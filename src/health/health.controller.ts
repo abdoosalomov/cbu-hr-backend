@@ -1,13 +1,16 @@
 import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { HealthCheck, HealthCheckService, HealthIndicatorService } from '@nestjs/terminus';
+import { HealthCheck, HealthCheckService, HealthIndicatorService, PrismaHealthIndicator } from '@nestjs/terminus';
 import { EnvironmentVariables } from '../config/env.validation.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Controller('health')
 export class HealthController {
     constructor(
         private readonly health: HealthCheckService,
         private readonly indicators: HealthIndicatorService,
+        private readonly prismaHealth: PrismaHealthIndicator,
+        private readonly prisma: PrismaService,
         private readonly config: ConfigService<EnvironmentVariables, true>,
     ) {}
 
@@ -19,6 +22,7 @@ export class HealthController {
                 this.indicators.check('app').up({
                     commit: this.config.get('APP_COMMIT', { infer: true }),
                 }),
+            this.prismaHealth.pingCheck('db', this.prisma).withTimeout(3000),
         ]);
     }
 }

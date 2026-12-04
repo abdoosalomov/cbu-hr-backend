@@ -1,0 +1,317 @@
+generator client {
+    provider            = "prisma-client"
+    output              = "../src/generated/prisma"
+    moduleFormat        = "esm"
+    importFileExtension = "js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model Nationality {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    employees Employee[]
+
+    @@map("nationality")
+}
+
+model Country {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    bornEmployees    Employee[] @relation("EmployeeBirthCountry")
+    citizenEmployees Employee[] @relation("EmployeeCitizenship")
+
+    @@map("country")
+}
+
+model Region {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    districts District[]
+
+    @@map("region")
+}
+
+model District {
+    id        Int      @id @default(autoincrement())
+    regionId  Int      @map("region_id")
+    code      String   @unique @db.VarChar(20)
+    name      String   @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    region            Region     @relation(fields: [regionId], references: [id], onDelete: Restrict)
+    bornEmployees     Employee[] @relation("EmployeeBirthDistrict")
+    residentEmployees Employee[] @relation("EmployeeResidenceDistrict")
+
+    @@unique([regionId, name])
+    @@map("district")
+}
+
+model DocumentType {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    employees Employee[]
+
+    @@map("document_type")
+}
+
+model Department {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    employees Employee[]
+
+    @@map("department")
+}
+
+model Position {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    employees Employee[]
+
+    @@map("position")
+}
+
+model EmploymentType {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    employees Employee[]
+
+    @@map("employment_type")
+}
+
+model EducationLevel {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    educations EmployeeEducation[]
+
+    @@map("education_level")
+}
+
+model RelationType {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    relatives EmployeeRelative[]
+
+    @@map("relation_type")
+}
+
+model Language {
+    id        Int      @id @default(autoincrement())
+    code      String   @unique @db.VarChar(20)
+    name      String   @unique @db.VarChar(150)
+    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    employees EmployeeLanguage[]
+
+    @@map("language")
+}
+
+enum Gender {
+    M
+    F
+
+    @@map("gender")
+}
+
+enum MaritalStatus {
+    SINGLE
+    MARRIED
+    DIVORCED
+    WIDOWED
+
+    @@map("marital_status")
+}
+
+enum LanguageLevel {
+    A1
+    A2
+    B1
+    B2
+    C1
+    C2
+    NATIVE
+
+    @@map("language_level")
+}
+
+enum UserRole {
+    SUPERADMIN
+    ADMIN
+    VIEWER
+
+    @@map("user_role")
+}
+
+enum UserStatus {
+    PENDING
+    ACTIVE
+    BLOCKED
+
+    @@map("user_status")
+}
+
+model User {
+    id           Int        @id @default(autoincrement())
+    login        String     @unique @db.VarChar(50)
+    passwordHash String     @map("password_hash") @db.VarChar(100)
+    fullName     String     @map("full_name") @db.VarChar(150)
+    role         UserRole   @default(VIEWER)
+    status       UserStatus @default(PENDING)
+    createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    @@map("users")
+}
+
+model Employee {
+    id                  Int           @id @default(autoincrement())
+    lastName            String        @map("last_name") @db.VarChar(50)
+    firstName           String        @map("first_name") @db.VarChar(50)
+    middleName          String?       @map("middle_name") @db.VarChar(50)
+    birthDate           DateTime      @map("birth_date") @db.Date
+    gender              Gender
+    birthCountryId      Int           @map("birth_country_id")
+    birthDistrictId     Int?          @map("birth_district_id")
+    birthPlace          String?       @map("birth_place") @db.VarChar(150)
+    nationalityId       Int           @map("nationality_id")
+    citizenshipId       Int           @map("citizenship_id")
+    maritalStatus       MaritalStatus @map("marital_status")
+    pinfl               String?       @unique @db.VarChar(14)
+    documentTypeId      Int           @map("document_type_id")
+    documentNumber      String        @map("document_number") @db.VarChar(20)
+    documentIssuedBy    String        @map("document_issued_by") @db.VarChar(200)
+    documentIssueDate   DateTime      @map("document_issue_date") @db.Date
+    documentExpiryDate  DateTime      @map("document_expiry_date") @db.Date
+    phone               String        @db.VarChar(13)
+    phoneExtra          String?       @map("phone_extra") @db.VarChar(13)
+    email               String?       @unique @db.VarChar(100)
+    residenceDistrictId Int           @map("residence_district_id")
+    residenceAddress    String        @map("residence_address") @db.VarChar(255)
+    personnelNumber     Int           @unique @default(autoincrement()) @map("personnel_number")
+    departmentId        Int           @map("department_id")
+    positionId          Int           @map("position_id")
+    employmentTypeId    Int           @map("employment_type_id")
+    hireDate            DateTime      @map("hire_date") @db.Date
+    version             Int           @default(1)
+    createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+    updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+    birthCountry      Country        @relation("EmployeeBirthCountry", fields: [birthCountryId], references: [id], onDelete: Restrict)
+    citizenship       Country        @relation("EmployeeCitizenship", fields: [citizenshipId], references: [id], onDelete: Restrict)
+    birthDistrict     District?      @relation("EmployeeBirthDistrict", fields: [birthDistrictId], references: [id], onDelete: Restrict)
+    residenceDistrict District       @relation("EmployeeResidenceDistrict", fields: [residenceDistrictId], references: [id], onDelete: Restrict)
+    nationality       Nationality    @relation(fields: [nationalityId], references: [id], onDelete: Restrict)
+    documentType      DocumentType   @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+    department        Department     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+    position          Position       @relation(fields: [positionId], references: [id], onDelete: Restrict)
+    employmentType    EmploymentType @relation(fields: [employmentTypeId], references: [id], onDelete: Restrict)
+
+    educations            EmployeeEducation[]
+    employeeWorkHistories EmployeeWorkHistory[]
+    relatives             EmployeeRelative[]
+    languages             EmployeeLanguage[]
+
+    @@unique([citizenshipId, documentNumber])
+    @@map("employee")
+}
+
+model EmployeeEducation {
+    id               Int     @id @default(autoincrement())
+    employeeId       Int     @map("employee_id")
+    educationLevelId Int     @map("education_level_id")
+    institution      String  @db.VarChar(200)
+    specialty        String? @db.VarChar(150)
+    startYear        Int     @map("start_year") @db.SmallInt
+    endYear          Int?    @map("end_year") @db.SmallInt
+    diplomaNumber    String? @map("diploma_number") @db.VarChar(30)
+
+    employee       Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    educationLevel EducationLevel @relation(fields: [educationLevelId], references: [id], onDelete: Restrict)
+
+    @@index([employeeId])
+    @@map("employee_education")
+}
+
+model EmployeeWorkHistory {
+    id           Int       @id @default(autoincrement())
+    employeeId   Int       @map("employee_id")
+    organization String    @db.VarChar(200)
+    position     String    @db.VarChar(150)
+    startDate    DateTime  @map("start_date") @db.Date
+    endDate      DateTime? @map("end_date") @db.Date
+
+    employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+    @@index([employeeId])
+    @@map("employee_work_history")
+}
+
+model EmployeeRelative {
+    id             Int      @id @default(autoincrement())
+    employeeId     Int      @map("employee_id")
+    relationTypeId Int      @map("relation_type_id")
+    lastName       String   @map("last_name") @db.VarChar(50)
+    firstName      String   @map("first_name") @db.VarChar(50)
+    middleName     String?  @map("middle_name") @db.VarChar(50)
+    birthDate      DateTime @map("birth_date") @db.Date
+    workplace      String?  @db.VarChar(200)
+    phone          String?  @db.VarChar(13)
+
+    employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    relationType RelationType @relation(fields: [relationTypeId], references: [id], onDelete: Restrict)
+
+    @@index([employeeId])
+    @@map("employee_relative")
+}
+
+model EmployeeLanguage {
+    employeeId Int           @map("employee_id")
+    languageId Int           @map("language_id")
+    level      LanguageLevel
+
+    employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+    language Language @relation(fields: [languageId], references: [id], onDelete: Restrict)
+
+    @@id([employeeId, languageId])
+    @@map("employee_language")
+}

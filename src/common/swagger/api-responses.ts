@@ -1,0 +1,32 @@
+import { applyDecorators, HttpStatus, type Type } from '@nestjs/common';
+import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
+
+import { ErrorResponseDto } from '../dto/error-response.dto.js';
+
+const ERROR_DESCRIPTIONS: Partial<Record<HttpStatus, string>> = {
+    [HttpStatus.BAD_REQUEST]: 'Validation failed',
+    [HttpStatus.UNAUTHORIZED]: 'Missing or invalid credentials',
+    [HttpStatus.FORBIDDEN]: 'Not allowed',
+    [HttpStatus.NOT_FOUND]: 'Not found',
+    [HttpStatus.CONFLICT]: 'Conflicts with existing data',
+};
+
+export function ApiDataResponse(model: Type<unknown>, status: HttpStatus = HttpStatus.OK) {
+    return applyDecorators(
+        ApiExtraModels(model),
+        ApiResponse({
+            status,
+            schema: {
+                type: 'object',
+                required: ['data'],
+                properties: { data: { $ref: getSchemaPath(model) } },
+            },
+        }),
+    );
+}
+
+export function ApiErrorResponses(...statuses: HttpStatus[]) {
+    return applyDecorators(
+        ...statuses.map((status) => ApiResponse({ status, type: ErrorResponseDto, description: ERROR_DESCRIPTIONS[status] })),
+    );
+}

@@ -6,8 +6,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { LoggerModule, Params } from 'nestjs-pino';
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor.js';
+import { AuthModule } from './auth/auth.module.js';
 import { TRACE_ID_PATTERN } from './config/global-constants.js';
 
 @Module({
@@ -17,6 +19,7 @@ import { TRACE_ID_PATTERN } from './config/global-constants.js';
             validate: validateEnv,
         }),
         PrismaModule,
+        AuthModule,
         HealthModule,
         LoggerModule.forRootAsync({
             inject: [ConfigService],
@@ -48,6 +51,9 @@ import { TRACE_ID_PATTERN } from './config/global-constants.js';
             },
         }),
     ],
-    providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
+    providers: [
+        { provide: APP_FILTER, useClass: AllExceptionsFilter },
+        { provide: APP_INTERCEPTOR, useClass: ResponseEnvelopeInterceptor },
+    ],
 })
 export class AppModule {}

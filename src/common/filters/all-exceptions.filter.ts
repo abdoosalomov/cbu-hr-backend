@@ -31,13 +31,25 @@ export class AllExceptionsFilter implements ExceptionFilter {
             this.logger.error(exception);
         }
 
-        const message = status >= 500 ? 'Внутренняя ошибка сервера' : this.httpMessage(exception);
-        const body: ErrorBody = { error: { message } };
+        const message = status >= 500 ? 'Internal server error' : this.httpMessage(exception);
+        const fields = status >= 500 ? undefined : this.httpFields(exception);
+        const body: ErrorBody = { error: fields ? { message, fields } : { message } };
         res.status(status).json(body);
     }
 
+    private httpFields(exception: unknown): Record<string, string> | undefined {
+        if (!(exception instanceof HttpException)) return undefined;
+        const body = exception.getResponse();
+        if (typeof body !== 'object' || body === null || !('fields' in body)) return undefined;
+        const { fields } = body;
+        if (typeof fields !== 'object' || fields === null) return undefined;
+        return Object.fromEntries(
+            Object.entries(fields).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+        );
+    }
+
     private httpMessage(exception: unknown): string {
-        if (!(exception instanceof HttpException)) return 'Ошибка запроса';
+        if (!(exception instanceof HttpException)) return 'Bad request';
         const body = exception.getResponse();
         if (typeof body === 'string') return body;
         if (typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string') {

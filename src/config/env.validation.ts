@@ -16,6 +16,10 @@ export class EnvironmentVariables {
 
     @Matches(/^postgres(ql)?:\/\//)
     DATABASE_URL!: string;
+
+    @IsString()
+    @MinLength(32)
+    JWT_SECRET!: string;
 }
 
 export class SeedEnvironmentVariables {

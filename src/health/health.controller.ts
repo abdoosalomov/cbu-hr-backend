@@ -6,6 +6,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { SkipEnvelope } from '../common/decorators/skip-envelope.decorator.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../redis/redis.service.js';
 
 @ApiTags('health')
 @SkipEnvelope()
@@ -17,6 +18,7 @@ export class HealthController {
         private readonly indicators: HealthIndicatorService,
         private readonly prismaHealth: PrismaHealthIndicator,
         private readonly prisma: PrismaService,
+        private readonly redis: RedisService,
         private readonly config: ConfigService<EnvironmentVariables, true>,
     ) {}
 
@@ -29,6 +31,11 @@ export class HealthController {
                     commit: this.config.get('APP_COMMIT', { infer: true }),
                 }),
             this.prismaHealth.pingCheck('db', this.prisma).withTimeout(3000),
+            this.indicators
+                .check('redis')
+                .attempt(() => this.redis.ping())
+                .withTimeout(1000)
+                .degradedOnFailure(),
         ]);
     }
 }

@@ -13,6 +13,9 @@ import { ResponseEnvelopeInterceptor } from './common/interceptors/response-enve
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { RATE_LIMIT, TRACE_ID_PATTERN } from './config/global-constants.js';
+import { RedisModule } from './redis/redis.module.js';
+import { RedisService } from './redis/redis.service.js';
+import { RedisThrottlerStorage } from './redis/redis-throttler.storage.js';
 
 @Module({
     imports: [
@@ -20,9 +23,14 @@ import { RATE_LIMIT, TRACE_ID_PATTERN } from './config/global-constants.js';
             isGlobal: true,
             validate: validateEnv,
         }),
-        ThrottlerModule.forRoot({
-            throttlers: [{ name: 'default', ...RATE_LIMIT }],
-            errorMessage: 'Too many requests, try again later',
+        RedisModule,
+        ThrottlerModule.forRootAsync({
+            inject: [RedisService],
+            useFactory: (redis: RedisService) => ({
+                throttlers: [{ name: 'default', ...RATE_LIMIT }],
+                errorMessage: 'Too many requests, try again later',
+                storage: new RedisThrottlerStorage(redis),
+            }),
         }),
         PrismaModule,
         AuthModule,

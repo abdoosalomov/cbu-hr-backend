@@ -6,11 +6,12 @@ import { Logger as PinoLogger } from 'nestjs-pino';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { validationExceptionFactory } from './common/validation/validation-exception.factory.js';
+import { API_PREFIX, DOCS_ROUTE, HTTP_HEADER } from './config/global-constants.js';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule, { bufferLogs: true, return503OnClosing: true });
     app.useLogger(app.get(PinoLogger));
-    app.setGlobalPrefix('api');
+    app.setGlobalPrefix(API_PREFIX);
     app.useGlobalPipes(
         new ValidationPipe({
             whitelist: true,
@@ -27,7 +28,7 @@ async function bootstrap() {
 
     app.enableCors({
         origin: [config.get('CORS_ORIGIN', { infer: true })],
-        exposedHeaders: ['X-Request-Id', 'Retry-After'],
+        exposedHeaders: [HTTP_HEADER.REQUEST_ID, HTTP_HEADER.RETRY_AFTER],
     });
 
     const swaggerConfig = new DocumentBuilder()
@@ -36,7 +37,7 @@ async function bootstrap() {
         .setVersion(config.get('APP_COMMIT', { infer: true }))
         .addBearerAuth()
         .build();
-    SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, swaggerConfig));
+    SwaggerModule.setup(DOCS_ROUTE, app, () => SwaggerModule.createDocument(app, swaggerConfig));
 
     await app.listen(PORT);
     new Logger('Bootstrap').log(`App running on port: ${PORT}`);

@@ -12,7 +12,15 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
-import { RATE_LIMIT, TRACE_ID_PATTERN } from './config/global-constants.js';
+import { ERROR_MESSAGES } from './common/messages/error-messages.js';
+import {
+    DEFAULT_THROTTLER,
+    HEALTH_ROUTE,
+    HTTP_HEADER,
+    NODE_ENV,
+    RATE_LIMIT,
+    TRACE_ID_PATTERN,
+} from './config/global-constants.js';
 import { RedisModule } from './redis/redis.module.js';
 import { RedisService } from './redis/redis.service.js';
 import { RedisThrottlerStorage } from './redis/redis-throttler.storage.js';
@@ -27,8 +35,8 @@ import { RedisThrottlerStorage } from './redis/redis-throttler.storage.js';
         ThrottlerModule.forRootAsync({
             inject: [RedisService],
             useFactory: (redis: RedisService) => ({
-                throttlers: [{ name: 'default', ...RATE_LIMIT }],
-                errorMessage: 'Too many requests, try again later',
+                throttlers: [{ name: DEFAULT_THROTTLER, ...RATE_LIMIT }],
+                errorMessage: ERROR_MESSAGES.common.tooManyRequests,
                 storage: new RedisThrottlerStorage(redis),
             }),
         }),
@@ -39,7 +47,7 @@ import { RedisThrottlerStorage } from './redis/redis-throttler.storage.js';
         LoggerModule.forRootAsync({
             inject: [ConfigService],
             useFactory: (config: ConfigService<EnvironmentVariables, true>): Params<Request, Response> => {
-                const isDev = config.get('NODE_ENV', { infer: true }) === 'development';
+                const isDev = config.get('NODE_ENV', { infer: true }) === NODE_ENV.DEVELOPMENT;
                 return {
                     pinoHttp: {
                         quietReqLogger: true,
@@ -51,14 +59,14 @@ import { RedisThrottlerStorage } from './redis/redis-throttler.storage.js';
                               }
                             : undefined,
                         genReqId: (req, res) => {
-                            const incoming = req.headers['x-request-id'];
+                            const incoming = req.headers[HTTP_HEADER.REQUEST_ID.toLowerCase()];
                             const id = typeof incoming === 'string' && TRACE_ID_PATTERN.test(incoming) ? incoming : randomUUID();
-                            res.setHeader('X-Request-Id', id);
+                            res.setHeader(HTTP_HEADER.REQUEST_ID, id);
                             return id;
                         },
                         customAttributeKeys: { reqId: 'traceId' },
                         autoLogging: {
-                            ignore: (req) => req.url === '/api/health',
+                            ignore: (req) => req.url === HEALTH_ROUTE,
                         },
                         redact: ['req.headers.authorization'],
                     },

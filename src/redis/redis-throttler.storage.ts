@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 
-import { describeError } from '../common/errors/describe-error.js';
+import { describeError } from '@/common/errors/describe-error.js';
 import type { RedisService } from './redis.service.js';
 
 interface ThrottlerStorageRecord {
@@ -10,6 +10,8 @@ interface ThrottlerStorageRecord {
     isBlocked: boolean;
     timeToBlockExpire: number;
 }
+
+const THROTTLE_KEY_PREFIX = 'throttle';
 
 const UNLIMITED: ThrottlerStorageRecord = { totalHits: 0, timeToExpire: 0, isBlocked: false, timeToBlockExpire: 0 };
 
@@ -27,7 +29,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
         _blockDuration: number,
         throttlerName: string,
     ): Promise<ThrottlerStorageRecord> {
-        const redisKey = `throttle:${throttlerName}:${key}`;
+        const redisKey = `${THROTTLE_KEY_PREFIX}:${throttlerName}:${key}`;
 
         try {
             const results = await this.redis.multi().incr(redisKey).pexpire(redisKey, ttl, 'NX').pttl(redisKey).exec();

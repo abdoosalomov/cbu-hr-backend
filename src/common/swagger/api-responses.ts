@@ -1,8 +1,8 @@
 import { applyDecorators, HttpStatus, type Type } from '@nestjs/common';
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 
-import { ErrorResponseDto } from '../dto/error-response.dto.js';
-import { PageMetaDto } from '../pagination/page-meta.dto.js';
+import { ErrorResponseDto } from '@/common/dto/error-response.dto.js';
+import { PageMetaDto } from '@/common/pagination/page-meta.dto.js';
 
 const ERROR_DESCRIPTIONS: Partial<Record<HttpStatus, string>> = {
     [HttpStatus.BAD_REQUEST]: 'Validation failed',

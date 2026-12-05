@@ -1,6 +1,10 @@
 import { ConflictException, type HttpException, NotFoundException } from '@nestjs/common';
 
-import { Prisma } from '../../generated/prisma/client.js';
+import { Prisma } from '@/generated/prisma/client.js';
+import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
+
+const PRISMA_ERROR_CODE = { UNIQUE_VIOLATION: 'P2002', RECORD_NOT_FOUND: 'P2025' } as const;
+const UNIQUE_INDEX_SUFFIX = '_key';
 
 const COMPOSITE_UNIQUE_FIELDS: Record<string, string> = {
     employee_citizenship_id_document_number_key: 'documentNumber',
@@ -27,20 +31,20 @@ function readUniqueViolation(meta: unknown): UniqueViolation | undefined {
 }
 
 function uniqueField({ table, index }: UniqueViolation): string {
-    return COMPOSITE_UNIQUE_FIELDS[index] ?? snakeToCamel(index.slice(table.length + 1, -'_key'.length));
+    return COMPOSITE_UNIQUE_FIELDS[index] ?? snakeToCamel(index.slice(table.length + 1, -UNIQUE_INDEX_SUFFIX.length));
 }
 
 export function mapPrismaError(error: unknown): HttpException | undefined {
     if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return undefined;
 
     switch (error.code) {
-        case 'P2002': {
+        case PRISMA_ERROR_CODE.UNIQUE_VIOLATION: {
             const violation = readUniqueViolation(error.meta);
-            const fields = violation ? { [uniqueField(violation)]: 'already exists' } : undefined;
-            return new ConflictException({ message: 'Already exists', fields });
+            const fields = violation ? { [uniqueField(violation)]: ERROR_MESSAGES.common.valueTaken } : undefined;
+            return new ConflictException({ message: ERROR_MESSAGES.common.alreadyExists, fields });
         }
-        case 'P2025':
-            return new NotFoundException('Not found');
+        case PRISMA_ERROR_CODE.RECORD_NOT_FOUND:
+            return new NotFoundException(ERROR_MESSAGES.common.notFound);
         default:
             return undefined;
     }

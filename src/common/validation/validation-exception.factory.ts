@@ -1,10 +1,14 @@
 import { BadRequestException } from '@nestjs/common';
-import type { ValidationError } from 'class-validator';
+import { type ValidationError, ValidationTypes } from 'class-validator';
+
+import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 
 function collectFields(errors: ValidationError[], parent = ''): Record<string, string> {
     return errors.reduce<Record<string, string>>((fields, error) => {
         const path = parent ? `${parent}.${error.property}` : error.property;
-        const message = error.constraints ? Object.values(error.constraints)[0] : undefined;
+        const message = error.constraints?.[ValidationTypes.WHITELIST]
+            ? ERROR_MESSAGES.validation.unknownField
+            : error.constraints && Object.values(error.constraints)[0];
 
         return {
             ...fields,
@@ -15,5 +19,5 @@ function collectFields(errors: ValidationError[], parent = ''): Record<string, s
 }
 
 export function validationExceptionFactory(errors: ValidationError[]): BadRequestException {
-    return new BadRequestException({ message: 'Validation failed', fields: collectFields(errors) });
+    return new BadRequestException({ message: ERROR_MESSAGES.validation.failed, fields: collectFields(errors) });
 }

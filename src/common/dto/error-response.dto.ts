@@ -1,5 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
+
 export class ErrorBodyDto {
     message!: string;
 
@@ -7,7 +9,7 @@ export class ErrorBodyDto {
         description: 'Present only on validation and uniqueness errors: field name → what is wrong with it',
         type: 'object',
         additionalProperties: { type: 'string' },
-        example: { login: 'login must match ^[a-zA-Z0-9._-]{3,50}$' },
+        example: { login: ERROR_MESSAGES.validation.loginFormat },
     })
     fields?: Record<string, string>;
 }

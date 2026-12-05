@@ -1,9 +1,10 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import type { UserRole } from '../../generated/prisma/client.js';
-import type { AuthUser } from '../auth.types.js';
-import { ROLES_KEY } from '../decorators/roles.decorator.js';
+import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
+import type { UserRole } from '@/generated/prisma/client.js';
+import type { AuthUser } from '@/auth/auth.types.js';
+import { ROLES_KEY } from '@/auth/decorators/roles.decorator.js';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -19,7 +20,7 @@ export class RolesGuard implements CanActivate {
 
         const { user } = context.switchToHttp().getRequest<{ user?: AuthUser }>();
         if (!user || !required.includes(user.role)) {
-            throw new ForbiddenException('Insufficient role');
+            throw new ForbiddenException(ERROR_MESSAGES.auth.forbidden);
         }
 
         return true;

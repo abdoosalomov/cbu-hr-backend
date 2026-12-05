@@ -2,8 +2,8 @@ import { Injectable, Logger, OnApplicationShutdown, OnModuleInit } from '@nestjs
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
 
-import { describeError } from '../common/errors/describe-error.js';
-import { EnvironmentVariables } from '../config/env.validation.js';
+import { describeError } from '@/common/errors/describe-error.js';
+import { EnvironmentVariables } from '@/config/env.validation.js';
 
 @Injectable()
 export class RedisService extends Redis implements OnModuleInit, OnApplicationShutdown {

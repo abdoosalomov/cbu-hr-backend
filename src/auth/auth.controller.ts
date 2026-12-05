@@ -2,10 +2,10 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/commo
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 
-import { ApiDataResponse, ApiErrorResponses } from '../common/swagger/api-responses.js';
-import { AUTH_RATE_LIMIT } from '../config/global-constants.js';
-import { UserResponseDto } from '../users/dto/user-response.dto.js';
-import type { PublicUser } from '../users/user.repository.js';
+import { ApiDataResponse, ApiErrorResponses } from '@/common/swagger/api-responses.js';
+import { AUTH_RATE_LIMIT } from '@/config/global-constants.js';
+import { UserResponseDto } from '@/users/dto/user-response.dto.js';
+import type { PublicUser } from '@/users/user.repository.js';
 import { AuthService } from './auth.service.js';
 import type { AuthUser } from './auth.types.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';

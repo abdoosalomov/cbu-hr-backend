@@ -5,9 +5,9 @@ import bcrypt from 'bcrypt';
 import { createRequire } from 'node:module';
 import { PrismaPg } from '@prisma/adapter-pg';
 import countries from 'i18n-iso-countries';
-import { PrismaClient, UserRole, UserStatus } from '../src/generated/prisma/client.js';
-import { validateSeedEnv } from '../src/config/env.validation.js';
-import { BCRYPT_SALT } from '../src/config/global-constants.js';
+import { PrismaClient, UserRole, UserStatus } from '@/generated/prisma/client.js';
+import { validateSeedEnv } from '@/config/env.validation.js';
+import { BCRYPT_SALT } from '@/config/global-constants.js';
 
 const require = createRequire(import.meta.url);
 countries.registerLocale(require('i18n-iso-countries/langs/ru.json'));

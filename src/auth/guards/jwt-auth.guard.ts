@@ -4,10 +4,12 @@ import { JwtService } from '@nestjs/jwt';
 
 import type { Request } from 'express';
 
-import { UserStatus } from '../../generated/prisma/client.js';
-import { UserRepository } from '../../users/user.repository.js';
-import type { AuthUser, JwtPayload } from '../auth.types.js';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
+import { AUTH_SCHEME } from '@/config/global-constants.js';
+import { UserStatus } from '@/generated/prisma/client.js';
+import { UserRepository } from '@/users/user.repository.js';
+import type { AuthUser, JwtPayload } from '@/auth/auth.types.js';
+import { IS_PUBLIC_KEY } from '@/auth/decorators/public.decorator.js';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -26,15 +28,15 @@ export class JwtAuthGuard implements CanActivate {
 
         const request = context.switchToHttp().getRequest<Request & { user?: AuthUser }>();
         const token = this.extractTokenFromHeader(request);
-        if (!token) throw new UnauthorizedException('Authentication required');
+        if (!token) throw new UnauthorizedException(ERROR_MESSAGES.auth.unauthenticated);
 
         const payload = await this.jwt.verifyAsync<JwtPayload>(token).catch(() => {
-            throw new UnauthorizedException('Invalid or expired token');
+            throw new UnauthorizedException(ERROR_MESSAGES.auth.sessionExpired);
         });
 
         const user = await this.users.findSessionUser(payload.sub);
-        if (!user) throw new UnauthorizedException('Invalid or expired token');
-        if (user.status !== UserStatus.ACTIVE) throw new ForbiddenException('Account is not active');
+        if (!user) throw new UnauthorizedException(ERROR_MESSAGES.auth.sessionExpired);
+        if (user.status !== UserStatus.ACTIVE) throw new ForbiddenException(ERROR_MESSAGES.auth.inactive);
 
         request.user = { id: user.id, login: user.login, role: user.role };
         return true;
@@ -42,6 +44,6 @@ export class JwtAuthGuard implements CanActivate {
 
     private extractTokenFromHeader(request: Request): string | undefined {
         const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
-        return scheme === 'Bearer' ? token : undefined;
+        return scheme === AUTH_SCHEME ? token : undefined;
     }
 }

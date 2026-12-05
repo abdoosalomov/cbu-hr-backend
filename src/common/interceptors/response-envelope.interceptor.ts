@@ -2,8 +2,8 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Reflector } from '@nestjs/core';
 import { map, Observable } from 'rxjs';
 
-import { SKIP_ENVELOPE_KEY } from '../decorators/skip-envelope.decorator.js';
-import { Paginated } from '../pagination/paginated.js';
+import { SKIP_ENVELOPE_KEY } from '@/common/decorators/skip-envelope.decorator.js';
+import { Paginated } from '@/common/pagination/paginated.js';
 
 @Injectable()
 export class ResponseEnvelopeInterceptor implements NestInterceptor {

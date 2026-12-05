@@ -1,4 +1,4 @@
-import type { UserRole } from '../generated/prisma/client.js';
+import type { UserRole } from '@/generated/prisma/client.js';
 
 export interface JwtPayload {
     sub: number;

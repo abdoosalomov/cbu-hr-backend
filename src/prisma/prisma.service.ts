@@ -1,15 +1,16 @@
 import { Injectable, Logger, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client.js';
-import { EnvironmentVariables } from '../config/env.validation.js';
+import { PrismaClient } from '@/generated/prisma/client.js';
+import { EnvironmentVariables } from '@/config/env.validation.js';
+import { NODE_ENV } from '@/config/global-constants.js';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnApplicationShutdown {
     private readonly logger = new Logger(PrismaService.name);
 
     constructor(config: ConfigService<EnvironmentVariables, true>) {
-        const isDev = config.get('NODE_ENV', { infer: true }) === 'development';
+        const isDev = config.get('NODE_ENV', { infer: true }) === NODE_ENV.DEVELOPMENT;
 
         super({
             adapter: new PrismaPg({ connectionString: config.get('DATABASE_URL', { infer: true }) }),

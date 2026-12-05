@@ -1,6 +1,8 @@
 import { IsIn, IsInt, IsNotEmpty, IsString, IsUrl, Matches, Max, Min, MinLength, validateSync } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 
+import { NODE_ENV, type NodeEnv } from './global-constants.js';
+
 export class EnvironmentVariables {
     @IsInt()
     @Min(1)
@@ -11,8 +13,8 @@ export class EnvironmentVariables {
     @IsNotEmpty()
     APP_COMMIT: string = 'dev';
 
-    @IsIn(['development', 'production'])
-    NODE_ENV: 'development' | 'production' = 'development';
+    @IsIn(Object.values(NODE_ENV))
+    NODE_ENV: NodeEnv = NODE_ENV.DEVELOPMENT;
 
     @Matches(/^postgres(ql)?:\/\//)
     DATABASE_URL!: string;

@@ -1,4 +1,4 @@
-import { UserRole, UserStatus } from '../../generated/prisma/client.js';
+import { UserRole, UserStatus } from '@/generated/prisma/client.js';
 
 export class UserResponseDto {
     id!: number;

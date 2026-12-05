@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import type { AuthUser } from '../auth/auth.types.js';
-import { Paginated } from '../common/pagination/paginated.js';
+import type { AuthUser } from '@/auth/auth.types.js';
+import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
+import { Paginated } from '@/common/pagination/paginated.js';
 import type { AssignableRole } from './dto/update-user-role.dto.js';
 import type { AssignableStatus } from './dto/update-user-status.dto.js';
 import type { UsersQueryDto } from './dto/users-query.dto.js';
@@ -29,7 +30,7 @@ export class UsersService {
 
     private async getExisting(id: number): Promise<PublicUser> {
         const user = await this.users.findById(id);
-        if (!user) throw new NotFoundException('User not found');
+        if (!user) throw new NotFoundException(ERROR_MESSAGES.users.notFound);
         return user;
     }
 }

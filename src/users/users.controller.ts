@@ -1,12 +1,13 @@
-import { Body, Controller, Get, HttpStatus, Param, ParseIntPipe, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Param, Patch, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import type { AuthUser } from '../auth/auth.types.js';
-import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import type { Paginated } from '../common/pagination/paginated.js';
-import { ApiDataResponse, ApiErrorResponses, ApiPaginatedResponse } from '../common/swagger/api-responses.js';
-import { UserRole } from '../generated/prisma/client.js';
+import type { AuthUser } from '@/auth/auth.types.js';
+import { CurrentUser } from '@/auth/decorators/current-user.decorator.js';
+import { Roles } from '@/auth/decorators/roles.decorator.js';
+import type { Paginated } from '@/common/pagination/paginated.js';
+import { ParseIdPipe } from '@/common/pipes/parse-id.pipe.js';
+import { ApiDataResponse, ApiErrorResponses, ApiPaginatedResponse } from '@/common/swagger/api-responses.js';
+import { UserRole } from '@/generated/prisma/client.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
@@ -34,7 +35,7 @@ export class UsersController {
     @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND)
     updateStatus(
         @CurrentUser() actor: AuthUser,
-        @Param('id', ParseIntPipe) id: number,
+        @Param('id', ParseIdPipe) id: number,
         @Body() dto: UpdateUserStatusDto,
     ): Promise<UserResponseDto> {
         return this.users.updateStatus(actor, id, dto.status);
@@ -47,7 +48,7 @@ export class UsersController {
     @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND)
     updateRole(
         @CurrentUser() actor: AuthUser,
-        @Param('id', ParseIntPipe) id: number,
+        @Param('id', ParseIdPipe) id: number,
         @Body() dto: UpdateUserRoleDto,
     ): Promise<UserResponseDto> {
         return this.users.updateRole(actor, id, dto.role);

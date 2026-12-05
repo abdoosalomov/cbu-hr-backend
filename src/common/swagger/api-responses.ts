@@ -27,6 +27,20 @@ export function ApiDataResponse(model: Type<unknown>, status: HttpStatus = HttpS
     );
 }
 
+export function ApiDataArrayResponse(model: Type<unknown>) {
+    return applyDecorators(
+        ApiExtraModels(model),
+        ApiResponse({
+            status: HttpStatus.OK,
+            schema: {
+                type: 'object',
+                required: ['data'],
+                properties: { data: { type: 'array', items: { $ref: getSchemaPath(model) } } },
+            },
+        }),
+    );
+}
+
 export function ApiPaginatedResponse(model: Type<unknown>) {
     return applyDecorators(
         ApiExtraModels(model, PageMetaDto),

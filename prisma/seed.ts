@@ -8,6 +8,7 @@ import countries from 'i18n-iso-countries';
 import { PrismaClient, UserRole, UserStatus } from '@/generated/prisma/client.js';
 import { validateSeedEnv } from '@/config/env.validation.js';
 import { BCRYPT_SALT } from '@/config/global-constants.js';
+import { DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/system-codes.js';
 
 const require = createRequire(import.meta.url);
 countries.registerLocale(require('i18n-iso-countries/langs/ru.json'));
@@ -50,19 +51,19 @@ const NATIONALITIES: DictionaryRow[] = [
 ];
 
 const DOCUMENT_TYPES: DictionaryRow[] = [
-    { code: 'UZ_PASSPORT', name: 'Паспорт гражданина РУз' },
-    { code: 'UZ_ID_CARD', name: 'ID-карта гражданина РУз' },
-    { code: 'FOREIGN_PASSPORT', name: 'Паспорт иностранного гражданина' },
+    { code: DOCUMENT_TYPE_CODE.UZ_PASSPORT, name: 'Паспорт гражданина РУз' },
+    { code: DOCUMENT_TYPE_CODE.UZ_ID_CARD, name: 'ID-карта гражданина РУз' },
+    { code: DOCUMENT_TYPE_CODE.FOREIGN_PASSPORT, name: 'Паспорт иностранного гражданина' },
 ];
 
 const RELATION_TYPES: DictionaryRow[] = [
-    { code: 'FATHER', name: 'Отец' },
-    { code: 'MOTHER', name: 'Мать' },
-    { code: 'SPOUSE', name: 'Супруг(а)' },
-    { code: 'SON', name: 'Сын' },
-    { code: 'DAUGHTER', name: 'Дочь' },
-    { code: 'BROTHER', name: 'Брат' },
-    { code: 'SISTER', name: 'Сестра' },
+    { code: RELATION_TYPE_CODE.FATHER, name: 'Отец' },
+    { code: RELATION_TYPE_CODE.MOTHER, name: 'Мать' },
+    { code: RELATION_TYPE_CODE.SPOUSE, name: 'Супруг(а)' },
+    { code: RELATION_TYPE_CODE.SON, name: 'Сын' },
+    { code: RELATION_TYPE_CODE.DAUGHTER, name: 'Дочь' },
+    { code: RELATION_TYPE_CODE.BROTHER, name: 'Брат' },
+    { code: RELATION_TYPE_CODE.SISTER, name: 'Сестра' },
 ];
 
 const EMPLOYMENT_TYPES: DictionaryRow[] = [

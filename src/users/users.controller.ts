@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpStatus, Param, Patch, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { MANAGER_ROLES } from '@/auth/auth.constants.js';
 import type { AuthUser } from '@/auth/auth.types.js';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator.js';
 import { Roles } from '@/auth/decorators/roles.decorator.js';
@@ -16,7 +17,7 @@ import { UsersService } from './users.service.js';
 
 @ApiTags('users')
 @ApiBearerAuth()
-@Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
+@Roles(...MANAGER_ROLES)
 @Controller('users')
 export class UsersController {
     constructor(private readonly users: UsersService) {}

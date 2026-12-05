@@ -6,6 +6,8 @@ export const ERROR_MESSAGES = {
         notFound: 'Запись не найдена',
         alreadyExists: 'Запись с такими данными уже существует',
         valueTaken: 'Уже используется',
+        invalidReference: 'Указано несуществующее значение справочника',
+        referenceNotFound: 'Значение не найдено',
         tooManyRequests: 'Слишком много запросов, повторите позже',
     },
     validation: {
@@ -22,6 +24,8 @@ export const ERROR_MESSAGES = {
         oneOf: 'Допустимые значения: $constraint1',
         oneOfEnum: 'Допустимые значения: $constraint2',
         loginFormat: 'От 3 до 50 символов: латиница, цифры, точка, дефис, подчёркивание',
+        codeFormat: 'От 1 до 20 символов: латиница, цифры, дефис, подчёркивание',
+        positiveInteger: 'Должно быть целым положительным числом',
     },
     auth: {
         invalidCredentials: 'Неверный логин или пароль',
@@ -39,5 +43,12 @@ export const ERROR_MESSAGES = {
         superadminStatus: 'Статус суперадминистратора изменить нельзя',
         superadminRole: 'Роль суперадминистратора изменить нельзя',
         adminManagesViewersOnly: 'Администратор может управлять только наблюдателями',
+    },
+    dictionaries: {
+        unknown: 'Справочник не найден',
+        entryNotFound: 'Значение справочника не найдено',
+        entryInUse: 'Значение используется и не может быть удалено',
+        systemEntryDelete: 'Системное значение удалить нельзя',
+        systemCodeChange: 'Код системного значения изменить нельзя',
     },
 } as const;

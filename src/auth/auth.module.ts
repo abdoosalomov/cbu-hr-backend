@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-
-import { ACCESS_TOKEN_TTL } from '../config/global-constants.js';
 import type { EnvironmentVariables } from '../config/env.validation.js';
+import { ACCESS_TOKEN_TTL } from '../config/global-constants.js';
+import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
@@ -11,6 +12,7 @@ import { RolesGuard } from './guards/roles.guard.js';
 
 @Module({
     imports: [
+        UsersModule,
         JwtModule.registerAsync({
             inject: [ConfigService],
             useFactory: (config: ConfigService<EnvironmentVariables, true>) => ({
@@ -20,7 +22,6 @@ import { RolesGuard } from './guards/roles.guard.js';
         }),
     ],
     controllers: [AuthController],
-    providers: [AuthService, JwtAuthGuard, RolesGuard],
-    exports: [JwtModule, JwtAuthGuard, RolesGuard],
+    providers: [AuthService, { provide: APP_GUARD, useClass: JwtAuthGuard }, { provide: APP_GUARD, useClass: RolesGuard }],
 })
 export class AuthModule {}

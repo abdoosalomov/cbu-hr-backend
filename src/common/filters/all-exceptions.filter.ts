@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 
 import type { Request, Response } from 'express';
 
+import { mapPrismaError } from './prisma-exception.mapper.js';
+
 interface ErrorBody {
     error: { message: string; fields?: Record<string, string> };
 }
@@ -11,7 +13,8 @@ interface ErrorBody {
 export class AllExceptionsFilter implements ExceptionFilter {
     private readonly logger = new Logger(AllExceptionsFilter.name);
 
-    catch(exception: unknown, host: ArgumentsHost): void {
+    catch(caught: unknown, host: ArgumentsHost): void {
+        const exception = mapPrismaError(caught) ?? caught;
         const ctx = host.switchToHttp();
         const req = ctx.getRequest<Request>();
         const res = ctx.getResponse<Response>();

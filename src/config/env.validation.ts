@@ -1,4 +1,4 @@
-import { IsIn, IsInt, IsNotEmpty, IsString, Matches, Max, Min, MinLength, validateSync } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsString, IsUrl, Matches, Max, Min, MinLength, validateSync } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 
 export class EnvironmentVariables {
@@ -19,6 +19,9 @@ export class EnvironmentVariables {
 
     @Matches(/^rediss?:\/\//)
     REDIS_URL!: string;
+
+    @IsUrl({ require_tld: false, protocols: ['http', 'https'], require_protocol: true })
+    CORS_ORIGIN!: string;
 
     @IsString()
     @MinLength(32)

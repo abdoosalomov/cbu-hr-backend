@@ -25,6 +25,11 @@ async function bootstrap() {
 
     const PORT = config.get('PORT', { infer: true });
 
+    app.enableCors({
+        origin: [config.get('CORS_ORIGIN', { infer: true })],
+        exposedHeaders: ['X-Request-Id', 'Retry-After'],
+    });
+
     const swaggerConfig = new DocumentBuilder()
         .setTitle('CBU HR API')
         .setDescription('Employee personnel card: registration, search, view and edit')

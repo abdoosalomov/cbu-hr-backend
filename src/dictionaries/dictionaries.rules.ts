@@ -9,7 +9,7 @@ import { SYSTEM_CODES } from './system-codes.js';
 
 const REGION_ID_FIELD = 'regionId' satisfies keyof CreateDictionaryEntryDto;
 
-const isSystemEntry = (name: DictionaryName, entry: DictionaryEntry): boolean =>
+export const isSystemEntry = (name: DictionaryName, entry: DictionaryEntry): boolean =>
     SYSTEM_CODES[name]?.includes(entry.code) ?? false;
 
 const regionFieldError = (message: string): BadRequestException =>

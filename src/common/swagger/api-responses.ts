@@ -41,9 +41,9 @@ export function ApiDataArrayResponse(model: Type<unknown>) {
     );
 }
 
-export function ApiPaginatedResponse(model: Type<unknown>) {
+export function ApiPaginatedResponse(model: Type<unknown>, meta: Type<PageMetaDto> = PageMetaDto) {
     return applyDecorators(
-        ApiExtraModels(model, PageMetaDto),
+        ApiExtraModels(model, meta),
         ApiResponse({
             status: HttpStatus.OK,
             schema: {
@@ -51,7 +51,7 @@ export function ApiPaginatedResponse(model: Type<unknown>) {
                 required: ['data', 'meta'],
                 properties: {
                     data: { type: 'array', items: { $ref: getSchemaPath(model) } },
-                    meta: { $ref: getSchemaPath(PageMetaDto) },
+                    meta: { $ref: getSchemaPath(meta) },
                 },
             },
         }),

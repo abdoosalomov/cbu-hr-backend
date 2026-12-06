@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Prisma, UserRole, UserStatus } from '@/generated/prisma/client.js';
+import { type Prisma, type UserRole, UserStatus } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/prisma/prisma.service.js';
 
 const PUBLIC_USER_SELECT = {
@@ -26,6 +26,8 @@ const SESSION_USER_SELECT = { id: true, login: true, role: true, status: true } 
 export type PublicUser = Prisma.UserGetPayload<{ select: typeof PUBLIC_USER_SELECT }>;
 export type LoginCandidate = Prisma.UserGetPayload<{ select: typeof LOGIN_CANDIDATE_SELECT }>;
 export type SessionUser = Prisma.UserGetPayload<{ select: typeof SESSION_USER_SELECT }>;
+
+export type UserStatusCounts = Record<UserStatus, number>;
 
 export interface NewUser {
     login: string;
@@ -59,21 +61,26 @@ export class UserRepository {
         return this.prisma.user.findUnique({ where: { id }, select: SESSION_USER_SELECT });
     }
 
-    async findMany(filter: UserListFilter): Promise<{ items: PublicUser[]; total: number }> {
-        const where: Prisma.UserWhereInput = filter.status ? { status: filter.status } : {};
-
-        const [items, total] = await this.prisma.$transaction([
+    async findMany(filter: UserListFilter): Promise<{ items: PublicUser[]; statusCounts: UserStatusCounts }> {
+        const [items, groups] = await this.prisma.$transaction([
             this.prisma.user.findMany({
-                where,
+                where: filter.status ? { status: filter.status } : {},
                 select: PUBLIC_USER_SELECT,
                 orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
                 skip: (filter.page - 1) * filter.limit,
                 take: filter.limit,
             }),
-            this.prisma.user.count({ where }),
+            this.prisma.user.groupBy({ by: ['status'], _count: { _all: true } }),
         ]);
 
-        return { items, total };
+        const countOf = (status: UserStatus): number => groups.find((group) => group.status === status)?._count._all ?? 0;
+        const statusCounts = {
+            [UserStatus.PENDING]: countOf(UserStatus.PENDING),
+            [UserStatus.ACTIVE]: countOf(UserStatus.ACTIVE),
+            [UserStatus.BLOCKED]: countOf(UserStatus.BLOCKED),
+        } satisfies UserStatusCounts;
+
+        return { items, statusCounts };
     }
 
     updateStatus(id: number, status: UserStatus): Promise<PublicUser> {

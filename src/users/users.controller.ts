@@ -12,6 +12,7 @@ import { UserRole } from '@/generated/prisma/client.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
+import { UsersPageMetaDto } from './dto/users-page-meta.dto.js';
 import { UsersQueryDto } from './dto/users-query.dto.js';
 import { UsersService } from './users.service.js';
 
@@ -24,9 +25,9 @@ export class UsersController {
 
     @Get()
     @ApiOperation({ summary: 'List system users, optionally filtered by status (e.g. PENDING to see who waits for approval)' })
-    @ApiPaginatedResponse(UserResponseDto)
+    @ApiPaginatedResponse(UserResponseDto, UsersPageMetaDto)
     @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN)
-    findMany(@Query() query: UsersQueryDto): Promise<Paginated<UserResponseDto>> {
+    findMany(@Query() query: UsersQueryDto): Promise<Paginated<UserResponseDto, UsersPageMetaDto>> {
         return this.users.findMany(query);
     }
 

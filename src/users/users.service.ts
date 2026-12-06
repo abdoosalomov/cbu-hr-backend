@@ -5,6 +5,7 @@ import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { Paginated } from '@/common/pagination/paginated.js';
 import type { AssignableRole } from './dto/update-user-role.dto.js';
 import type { AssignableStatus } from './dto/update-user-status.dto.js';
+import type { UsersPageMetaDto } from './dto/users-page-meta.dto.js';
 import type { UsersQueryDto } from './dto/users-query.dto.js';
 import { type PublicUser, UserRepository } from './user.repository.js';
 import { assertCanChangeRole, assertCanChangeStatus } from './users.rules.js';
@@ -13,9 +14,12 @@ import { assertCanChangeRole, assertCanChangeStatus } from './users.rules.js';
 export class UsersService {
     constructor(private readonly users: UserRepository) {}
 
-    async findMany(query: UsersQueryDto): Promise<Paginated<PublicUser>> {
-        const { items, total } = await this.users.findMany(query);
-        return new Paginated(items, { total, page: query.page, limit: query.limit });
+    async findMany(query: UsersQueryDto): Promise<Paginated<PublicUser, UsersPageMetaDto>> {
+        const { items, statusCounts } = await this.users.findMany(query);
+        const total = query.status
+            ? statusCounts[query.status]
+            : Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
+        return new Paginated(items, { total, page: query.page, limit: query.limit, statusCounts });
     }
 
     async updateStatus(actor: AuthUser, id: number, status: AssignableStatus): Promise<PublicUser> {

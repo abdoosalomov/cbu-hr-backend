@@ -2,12 +2,18 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 
-import { assertCanChangeCode, assertCanDelete, assertNoRegionId, requireRegionId } from './dictionaries.rules.js';
+import { assertCanChangeCode, assertCanDelete, assertNoRegionId, isSystemEntry, requireRegionId } from './dictionaries.rules.js';
 import { DICTIONARY, type DictionaryName } from './dictionary.constants.js';
 import { type DictionaryEntry, DictionaryEntryInUseError, DictionaryRepository } from './dictionary.repository.js';
 import type { CreateDictionaryEntryDto } from './dto/create-dictionary-entry.dto.js';
 import type { DictionariesDto } from './dto/dictionaries.dto.js';
+import type { DictionaryEntryDto } from './dto/dictionary-entry.dto.js';
 import type { UpdateDictionaryEntryDto } from './dto/update-dictionary-entry.dto.js';
+
+const toDto = (name: DictionaryName, entry: DictionaryEntry): DictionaryEntryDto => ({
+    ...entry,
+    isSystem: isSystemEntry(name, entry),
+});
 
 @Injectable()
 export class DictionariesService {
@@ -15,38 +21,45 @@ export class DictionariesService {
 
     async findAll(): Promise<DictionariesDto> {
         const all = await this.dictionaries.findAll();
+        const entries = (name: DictionaryName): DictionaryEntryDto[] => all[name].map((entry) => toDto(name, entry));
         return {
-            nationality: all[DICTIONARY.NATIONALITY],
-            country: all[DICTIONARY.COUNTRY],
-            region: all[DICTIONARY.REGION],
-            district: all[DICTIONARY.DISTRICT],
-            documentType: all[DICTIONARY.DOCUMENT_TYPE],
-            department: all[DICTIONARY.DEPARTMENT],
-            position: all[DICTIONARY.POSITION],
-            employmentType: all[DICTIONARY.EMPLOYMENT_TYPE],
-            educationLevel: all[DICTIONARY.EDUCATION_LEVEL],
-            relationType: all[DICTIONARY.RELATION_TYPE],
-            language: all[DICTIONARY.LANGUAGE],
+            nationality: entries(DICTIONARY.NATIONALITY),
+            country: entries(DICTIONARY.COUNTRY),
+            region: entries(DICTIONARY.REGION),
+            district: entries(DICTIONARY.DISTRICT),
+            documentType: entries(DICTIONARY.DOCUMENT_TYPE),
+            department: entries(DICTIONARY.DEPARTMENT),
+            position: entries(DICTIONARY.POSITION),
+            employmentType: entries(DICTIONARY.EMPLOYMENT_TYPE),
+            educationLevel: entries(DICTIONARY.EDUCATION_LEVEL),
+            relationType: entries(DICTIONARY.RELATION_TYPE),
+            language: entries(DICTIONARY.LANGUAGE),
         };
     }
 
-    findByName(name: DictionaryName): Promise<DictionaryEntry[]> {
-        return this.dictionaries.findByName(name);
+    async findByName(name: DictionaryName): Promise<DictionaryEntryDto[]> {
+        const entries = await this.dictionaries.findByName(name);
+        return entries.map((entry) => toDto(name, entry));
     }
 
-    create(name: DictionaryName, dto: CreateDictionaryEntryDto): Promise<DictionaryEntry> {
+    async create(name: DictionaryName, dto: CreateDictionaryEntryDto): Promise<DictionaryEntryDto> {
         if (name === DICTIONARY.DISTRICT) {
-            return this.dictionaries.createDistrict({ code: dto.code, name: dto.name, regionId: requireRegionId(dto.regionId) });
+            const district = await this.dictionaries.createDistrict({
+                code: dto.code,
+                name: dto.name,
+                regionId: requireRegionId(dto.regionId),
+            });
+            return toDto(name, district);
         }
         assertNoRegionId(dto.regionId);
-        return this.dictionaries.create(name, { code: dto.code, name: dto.name });
+        return toDto(name, await this.dictionaries.create(name, { code: dto.code, name: dto.name }));
     }
 
-    async update(name: DictionaryName, id: number, dto: UpdateDictionaryEntryDto): Promise<DictionaryEntry> {
+    async update(name: DictionaryName, id: number, dto: UpdateDictionaryEntryDto): Promise<DictionaryEntryDto> {
         const entry = await this.getExisting(name, id);
         if (name !== DICTIONARY.DISTRICT) assertNoRegionId(dto.regionId);
         assertCanChangeCode(name, entry, dto.code);
-        return this.dictionaries.update(name, id, dto);
+        return toDto(name, await this.dictionaries.update(name, id, dto));
     }
 
     async delete(name: DictionaryName, id: number): Promise<void> {

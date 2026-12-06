@@ -1,123 +1,133 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# CBU HR — Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API for an HR system that keeps **personal employee cards**: registration of an employee with 30+ fields, education, work history, relatives and languages, format and business-rule validation, search by any card field, viewing and editing. Values chosen from lists live in dictionary tables, and access is role-based.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+The web client lives in the separate `frontend` repository.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Employee cards**: create, view, edit (optimistic locking by `version`, `409` on concurrent edits) and delete, together with 4 child lists saved in one transaction.
+- **Validation in three layers**: DTO formats (class-validator), business rules in pure functions (`employee.rules.ts`: PINFL ↔ birth date and gender, age, document by citizenship, work-period overlaps, relatives), database constraints (FK, UNIQUE, CHECK).
+- **Search by any field**: a query parameter per card field, prefix match for names, substring match for addresses, exact match for identifiers, date ranges, pagination and whitelisted sorting. Name search is backed by trigram GIN indexes (`pg_trgm`).
+- **Dictionaries**: 11 reference tables with CRUD for admins, cached in Redis. System values that the rules depend on cannot be deleted.
+- **Auth and roles**: JWT; `SUPERADMIN` / `ADMIN` / `VIEWER`; free self-registration that waits for admin approval.
+- **Operational**: rate limiting backed by Redis, structured logs with a trace id (`X-Request-Id`), health check with the running commit, Swagger docs.
 
-## Project setup
+## Tech stack
+
+NestJS 12 · TypeScript · Prisma 7 · PostgreSQL 18 · Redis 8 · Vitest · oxlint
+
+## Prerequisites
+
+- Node.js **26.14** (see `.nvmrc`, e.g. `nvm use`)
+- Docker with Compose v2 (for PostgreSQL and Redis)
+
+## Quick start
 
 ```bash
-$ npm install
+# 1. Environment
+cp .env.example .env
+# fill in POSTGRES_PASSWORD, DATABASE_URL, JWT_SECRET, SEED_SUPERADMIN_LOGIN, SEED_SUPERADMIN_PASSWORD
+
+# 2. PostgreSQL and Redis
+docker compose up -d --wait
+
+# 3. Dependencies and Prisma client
+npm ci
+npx prisma generate
+
+# 4. Database schema and initial data (dictionaries + the superadmin account)
+npx prisma migrate deploy
+npx prisma db seed
+
+# 5. Run
+npm run start:dev
 ```
 
-## Compile and run the project
+The API is served at `http://localhost:6767/api` (port from `PORT`).
 
-```bash
-# development
-$ npm run start
+- Swagger: `http://localhost:6767/api/docs`
+- Health: `http://localhost:6767/api/health`
 
-# watch mode
-$ npm run start:dev
+Sign in with `SEED_SUPERADMIN_LOGIN` / `SEED_SUPERADMIN_PASSWORD`. Other users register themselves and are approved by an admin.
 
-# production mode
-$ npm run start:prod
+If ports `5432` or `6379` are already taken on your machine, set `POSTGRES_PORT` / `REDIS_PORT` in `.env` and use the same ports in `DATABASE_URL` / `REDIS_URL`.
+
+## Environment variables
+
+One `.env` file is read by the application, by Prisma and by `docker-compose.yml`.
+
+| Name | Description | Required |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection string, e.g. `postgresql://cbu_hr:<password>@localhost:5432/cbu_hr` | Yes |
+| `REDIS_URL` | Redis connection string, e.g. `redis://localhost:6379` | Yes |
+| `JWT_SECRET` | Secret for signing access tokens, at least 32 characters | Yes |
+| `CORS_ORIGIN` | Origin of the web client allowed by CORS, e.g. `http://localhost:5173` | Yes |
+| `POSTGRES_DB` | Database name created by the Postgres container | Yes, for Docker Compose |
+| `POSTGRES_USER` | Database user created by the Postgres container | Yes, for Docker Compose |
+| `POSTGRES_PASSWORD` | Password of that user | Yes, for Docker Compose |
+| `SEED_SUPERADMIN_LOGIN` | Login of the superadmin created by `prisma db seed` | Yes, for the seed |
+| `SEED_SUPERADMIN_PASSWORD` | Password of that superadmin, at least 8 characters | Yes, for the seed |
+| `PORT` | HTTP port of the API | No, default `4545` (`.env.example` uses `6767`) |
+| `NODE_ENV` | `development` (pretty logs) or `production` (JSON logs) | No, default `development` |
+| `APP_COMMIT` | Commit the build was made from, shown in `/api/health` | No, default `dev` |
+| `POSTGRES_PORT` | Host port published for PostgreSQL | No, default `5432` |
+| `REDIS_PORT` | Host port published for Redis | No, default `6379` |
+
+The application validates its variables on startup and refuses to start if a required one is missing or malformed.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run start:dev` | Run with watch mode |
+| `npm run build` | Compile to `dist/` |
+| `npm run start:prod` | Run the compiled build (`node dist/main`) |
+| `npm run lint` | Lint with oxlint (type-aware) |
+| `npm test` | Unit and integration tests (Vitest), no database needed |
+| `npm run test:cov` | Tests with a coverage report |
+| `npm run format` | Format with Prettier |
+| `npx prisma migrate deploy` | Apply database migrations |
+| `npx prisma db seed` | Fill dictionaries and create the superadmin if missing |
+
+## Tests
+
+- **Unit** (`src/**/*.spec.ts`): business rules, search query building, Prisma error mapping, validation error format, rate-limit storage, services with mocked repositories.
+- **Integration** (`test/*.integration.spec.ts`): real controllers, services, global guards, exception filter and response envelope over HTTP (supertest), with repositories mocked. They check status codes, error messages and field paths.
+
+## API overview
+
+All responses use one envelope: `{ "data": ... }`, `{ "data": [...], "meta": { "total", "page", "limit" } }` or `{ "error": { "message", "fields"? } }`. Error messages are in Russian, because they are shown to users as is.
+
+| Method and path | Access |
+|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login` | Public |
+| `GET /api/auth/me` | Any signed-in user |
+| `GET /api/employees`, `GET /api/employees/:id` | Any signed-in user |
+| `POST /api/employees`, `PUT /api/employees/:id`, `DELETE /api/employees/:id` | `ADMIN`, `SUPERADMIN` |
+| `GET /api/dictionaries`, `GET /api/dictionaries/:name` | Any signed-in user |
+| `POST`, `PATCH`, `DELETE /api/dictionaries/:name[/:id]` | `ADMIN`, `SUPERADMIN` |
+| `GET /api/users`, `PATCH /api/users/:id/status` | `ADMIN`, `SUPERADMIN` |
+| `PATCH /api/users/:id/role` | `SUPERADMIN` |
+| `GET /api/health` | Public |
+
+Full contract with request and response schemas: Swagger at `/api/docs`.
+
+## Project structure
+
+```
+prisma/          schema, migrations, seed
+src/
+  auth/          login, registration, JWT and role guards
+  users/         user management and approval
+  dictionaries/  dictionaries CRUD with Redis cache
+  employees/     employee cards: DTOs, rules, repository, search
+  common/        response envelope, error filter, validation, pagination
+  config/        environment validation, app configuration
+  health/        health check
+test/            integration tests
 ```
 
-## Run tests
+## CI
 
-```bash
-# unit and integration tests
-$ npm run test
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: install, Prisma client generation, type check, lint, tests and build. `DATABASE_URL` is set to a placeholder there: Prisma needs it to load its config, but no database is used.

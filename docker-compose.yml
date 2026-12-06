@@ -8,7 +8,7 @@ services:
             POSTGRES_USER: ${POSTGRES_USER}
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
         ports:
-            - '5432:5432'
+            - '${POSTGRES_PORT:-5432}:5432'
         volumes:
             - postgres-data:/var/lib/postgresql
         healthcheck:
@@ -24,7 +24,7 @@ services:
     redis:
         image: redis:8.2.11-bookworm
         ports:
-            - '6379:6379'
+            - '${REDIS_PORT:-6379}:6379'
         healthcheck:
             test: ['CMD', 'redis-cli', 'ping']
             interval: 5s

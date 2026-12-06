@@ -138,4 +138,4 @@ Every feature module keeps only `*.module.ts`, `*.controller.ts`, `*.service.ts`
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: install, Prisma client generation, type check, lint, tests and build. `DATABASE_URL` is set to a placeholder there: Prisma needs it to load its config, but no database is used.
+The same pipeline is defined for both hosts: GitHub Actions (`.github/workflows/ci.yml`) and GitLab CI (`.gitlab-ci.yml`, image `node:26.14.0-trixie-slim`, the version from `.nvmrc`). It runs on every push to `main` and on pull/merge requests: install, Prisma client generation, type check, lint, tests and build. `DATABASE_URL` is set to a placeholder there: Prisma needs it to load its config, but no database is used.

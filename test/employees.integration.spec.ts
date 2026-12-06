@@ -1,20 +1,18 @@
 import { HttpStatus } from '@nestjs/common';
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
-import { DICTIONARY, type DictionaryName } from '@/dictionaries/dictionary.constants.js';
-import { type DictionaryEntry, DictionaryRepository } from '@/dictionaries/dictionary.repository.js';
-import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/system-codes.js';
-import { EMPLOYEE_LIMITS, EMPLOYEE_SORT, SORT_ORDER } from '@/employees/employee.constants.js';
-import {
-    type EmployeeInput,
-    type EmployeeRecord,
-    EmployeeRepository,
-    EmployeeVersionConflictError,
-} from '@/employees/employee.repository.js';
+import { DICTIONARY, type DictionaryName } from '@/dictionaries/constants/dictionary.constants.js';
+import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/constants/system-codes.js';
+import { DictionaryRepository } from '@/dictionaries/dictionary.repository.js';
+import type { DictionaryEntry } from '@/dictionaries/types/dictionary.types.js';
+import { EMPLOYEE_LIMITS, EMPLOYEE_SORT, SORT_ORDER } from '@/employees/constants/employee.constants.js';
+import { EmployeeRepository } from '@/employees/employee.repository.js';
+import { EmployeeVersionConflictError } from '@/employees/errors/employee-version-conflict.error.js';
+import type { EmployeeInput, EmployeeRecord } from '@/employees/types/employee.types.js';
 import { EmployeesController } from '@/employees/employees.controller.js';
 import { EmployeesService } from '@/employees/employees.service.js';
 import { Gender, LanguageLevel, MaritalStatus, Prisma } from '@/generated/prisma/client.js';
-import { PRISMA_ERROR_CODE } from '@/prisma/prisma-error-code.js';
+import { PRISMA_ERROR_CODE } from '@/prisma/constants/prisma-error-code.js';
 
 import { apiPath, bearer, createIntegrationApp, type IntegrationApp, SESSION_USERS } from './integration-app.js';
 

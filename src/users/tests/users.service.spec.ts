@@ -1,10 +1,11 @@
 import { NotFoundException } from '@nestjs/common';
 
-import type { AuthUser } from '@/auth/auth.types.js';
+import type { AuthUser } from '@/auth/types/auth.types.js';
 import { UserRole, UserStatus } from '@/generated/prisma/client.js';
 
-import type { UserRepository, UserStatusCounts } from './user.repository.js';
-import { UsersService } from './users.service.js';
+import type { UserStatusCounts } from '@/users/types/user.types.js';
+import type { UserRepository } from '@/users/user.repository.js';
+import { UsersService } from '@/users/users.service.js';
 
 const COUNTS: UserStatusCounts = { PENDING: 2, ACTIVE: 5, BLOCKED: 1 };
 const superadmin: AuthUser = { id: 1, login: 'root', role: UserRole.SUPERADMIN };

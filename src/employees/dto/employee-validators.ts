@@ -4,7 +4,7 @@ import { ArrayMaxSize, IsArray, IsInt, IsISO8601, Length, Matches, Min, Validate
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { Trim } from '@/common/validation/trim.decorator.js';
-import { EMPLOYEE_LIMITS } from '@/employees/employee.constants.js';
+import { EMPLOYEE_LIMITS } from '@/employees/constants/employee.constants.js';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PERSON_NAME = /^\p{L}[\p{L} 'ʻʼ’-]*$/u;

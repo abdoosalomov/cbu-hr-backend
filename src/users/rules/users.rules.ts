@@ -1,6 +1,6 @@
 import { ForbiddenException } from '@nestjs/common';
 
-import type { AuthUser } from '@/auth/auth.types.js';
+import type { AuthUser } from '@/auth/types/auth.types.js';
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { UserRole } from '@/generated/prisma/client.js';
 

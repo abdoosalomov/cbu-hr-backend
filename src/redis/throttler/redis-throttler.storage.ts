@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 
 import { describeError } from '@/common/errors/describe-error.js';
-import type { RedisService } from './redis.service.js';
+import type { RedisService } from '@/redis/redis.service.js';
 
 interface ThrottlerStorageRecord {
     totalHits: number;

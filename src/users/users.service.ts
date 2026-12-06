@@ -1,14 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import type { AuthUser } from '@/auth/auth.types.js';
+import type { AuthUser } from '@/auth/types/auth.types.js';
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { Paginated } from '@/common/pagination/paginated.js';
 import type { AssignableRole } from './dto/update-user-role.dto.js';
 import type { AssignableStatus } from './dto/update-user-status.dto.js';
 import type { UsersPageMetaDto } from './dto/users-page-meta.dto.js';
 import type { UsersQueryDto } from './dto/users-query.dto.js';
-import { type PublicUser, UserRepository } from './user.repository.js';
-import { assertCanChangeRole, assertCanChangeStatus } from './users.rules.js';
+import { assertCanChangeRole, assertCanChangeStatus } from '@/users/rules/users.rules.js';
+import type { PublicUser } from '@/users/types/user.types.js';
+
+import { UserRepository } from './user.repository.js';
 
 @Injectable()
 export class UsersService {

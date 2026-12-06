@@ -3,9 +3,9 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 
 import { assertCanChangeCode, assertCanDelete, assertNoRegionId, isSystemEntry, requireRegionId } from './dictionaries.rules.js';
-import { DICTIONARY } from './dictionary.constants.js';
-import type { DictionaryEntry } from './dictionary.repository.js';
-import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from './system-codes.js';
+import { DICTIONARY } from '@/dictionaries/constants/dictionary.constants.js';
+import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/constants/system-codes.js';
+import type { DictionaryEntry } from '@/dictionaries/types/dictionary.types.js';
 
 const entry = (code: string): DictionaryEntry => ({ id: 1, code, name: code });
 

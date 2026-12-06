@@ -1,5 +1,5 @@
 import type { EmployeesQueryDto } from '@/employees/dto/employees-query.dto.js';
-import { EMPLOYEE_SORT, type EmployeeSort } from '@/employees/employee.constants.js';
+import { EMPLOYEE_SORT, type EmployeeSort } from '@/employees/constants/employee.constants.js';
 import { LanguageLevel, type Prisma } from '@/generated/prisma/client.js';
 
 const INSENSITIVE = 'insensitive' as const;

@@ -1,4 +1,4 @@
-import type { RedisService } from './redis.service.js';
+import type { RedisService } from '@/redis/redis.service.js';
 import { RedisThrottlerStorage } from './redis-throttler.storage.js';
 
 type ExecResult = [Error | null, unknown][] | null;

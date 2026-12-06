@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { MANAGER_ROLES } from '@/auth/auth.constants.js';
+import { MANAGER_ROLES } from '@/auth/constants/auth.constants.js';
 import { Roles } from '@/auth/decorators/roles.decorator.js';
 import type { Paginated } from '@/common/pagination/paginated.js';
 import { ParseIdPipe } from '@/common/pipes/parse-id.pipe.js';

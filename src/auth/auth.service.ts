@@ -4,14 +4,14 @@ import bcrypt from 'bcrypt';
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { BCRYPT_SALT } from '@/config/global-constants.js';
 import { UserStatus } from '@/generated/prisma/client.js';
-import { type PublicUser, UserRepository } from '@/users/user.repository.js';
-import type { JwtPayload } from './auth.types.js';
+import { DUMMY_PASSWORD_HASH } from '@/auth/constants/auth.constants.js';
+import type { JwtPayload } from '@/auth/types/auth.types.js';
+import type { PublicUser } from '@/users/types/user.types.js';
+import { UserRepository } from '@/users/user.repository.js';
 import type { LoginResponseDto } from './dto/login-response.dto.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { RegisterResponseDto } from './dto/register-response.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
-
-const DUMMY_PASSWORD_HASH = bcrypt.hashSync('timing-equalizer', BCRYPT_SALT);
 
 @Injectable()
 export class AuthService {

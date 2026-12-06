@@ -4,7 +4,7 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
-import type { JwtPayload } from '@/auth/auth.types.js';
+import type { JwtPayload } from '@/auth/types/auth.types.js';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/auth/guards/roles.guard.js';
 import { AllExceptionsFilter } from '@/common/filters/all-exceptions.filter.js';
@@ -12,7 +12,8 @@ import { ResponseEnvelopeInterceptor } from '@/common/interceptors/response-enve
 import { configureApp } from '@/config/configure-app.js';
 import { API_PREFIX, AUTH_SCHEME } from '@/config/global-constants.js';
 import { UserRole, UserStatus } from '@/generated/prisma/client.js';
-import { type SessionUser, UserRepository } from '@/users/user.repository.js';
+import type { SessionUser } from '@/users/types/user.types.js';
+import { UserRepository } from '@/users/user.repository.js';
 
 const TEST_JWT_SECRET = 'integration-tests-secret-at-least-32-characters';
 

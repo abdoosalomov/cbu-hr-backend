@@ -6,8 +6,8 @@ import { AuthService } from '@/auth/auth.service.js';
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { HTTP_HEADER } from '@/config/global-constants.js';
 import { Prisma, UserRole, UserStatus } from '@/generated/prisma/client.js';
-import { PRISMA_ERROR_CODE } from '@/prisma/prisma-error-code.js';
-import type { LoginCandidate } from '@/users/user.repository.js';
+import { PRISMA_ERROR_CODE } from '@/prisma/constants/prisma-error-code.js';
+import type { LoginCandidate } from '@/users/types/user.types.js';
 
 import { apiPath, bearer, createIntegrationApp, deletedUser, type IntegrationApp, SESSION_USERS } from './integration-app.js';
 

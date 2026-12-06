@@ -1,18 +1,18 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { MANAGER_ROLES } from '@/auth/auth.constants.js';
+import { MANAGER_ROLES } from '@/auth/constants/auth.constants.js';
 import { Roles } from '@/auth/decorators/roles.decorator.js';
 import { ParseIdPipe } from '@/common/pipes/parse-id.pipe.js';
 import { ApiDataArrayResponse, ApiDataResponse, ApiErrorResponses } from '@/common/swagger/api-responses.js';
 
 import { DictionariesService } from './dictionaries.service.js';
-import type { DictionaryName } from './dictionary.constants.js';
+import type { DictionaryName } from '@/dictionaries/constants/dictionary.constants.js';
+import { ApiDictionaryNameParam, ParseDictionaryNamePipe } from '@/dictionaries/pipes/parse-dictionary-name.pipe.js';
 import { CreateDictionaryEntryDto } from './dto/create-dictionary-entry.dto.js';
 import { DictionariesDto } from './dto/dictionaries.dto.js';
 import { DictionaryEntryDto } from './dto/dictionary-entry.dto.js';
 import { UpdateDictionaryEntryDto } from './dto/update-dictionary-entry.dto.js';
-import { ApiDictionaryNameParam, ParseDictionaryNamePipe } from './parse-dictionary-name.pipe.js';
 
 @ApiTags('dictionaries')
 @ApiBearerAuth()

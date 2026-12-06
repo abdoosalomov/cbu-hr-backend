@@ -6,7 +6,7 @@ import { IsEnum, IsIn, IsInt, IsOptional, Matches, MaxLength, Min } from 'class-
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { PaginationQueryDto } from '@/common/pagination/pagination-query.dto.js';
 import { Trim } from '@/common/validation/trim.decorator.js';
-import { EMPLOYEE_SORT, type EmployeeSort, SORT_ORDER, type SortOrder } from '@/employees/employee.constants.js';
+import { EMPLOYEE_SORT, type EmployeeSort, SORT_ORDER, type SortOrder } from '@/employees/constants/employee.constants.js';
 import { Gender, LanguageLevel, MaritalStatus } from '@/generated/prisma/client.js';
 
 import { IsIsoDate, IsUzPhone } from './employee-validators.js';

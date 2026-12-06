@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, HttpStatus, NotFoundException }
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { Prisma } from '@/generated/prisma/client.js';
-import { PRISMA_ERROR_CODE } from '@/prisma/prisma-error-code.js';
+import { PRISMA_ERROR_CODE } from '@/prisma/constants/prisma-error-code.js';
 
 import { mapPrismaError } from './prisma-exception.mapper.js';
 

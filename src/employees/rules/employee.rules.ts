@@ -1,9 +1,9 @@
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
-import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/system-codes.js';
+import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/constants/system-codes.js';
 import { Gender, MaritalStatus } from '@/generated/prisma/client.js';
 
-import type { CreateEmployeeDto } from './dto/create-employee.dto.js';
-import { EMPLOYEE_RULES } from './employee.constants.js';
+import { EMPLOYEE_RULES } from '@/employees/constants/employee.constants.js';
+import type { CreateEmployeeDto } from '@/employees/dto/create-employee.dto.js';
 
 export type IsoDate = string;
 export type FieldErrors = Record<string, string>;

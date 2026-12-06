@@ -1,69 +1,28 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { describeError } from '@/common/errors/describe-error.js';
-import { Prisma } from '@/generated/prisma/client.js';
-import { PRISMA_ERROR_CODE } from '@/prisma/prisma-error-code.js';
-import { PrismaService } from '@/prisma/prisma.service.js';
-import { RedisService } from '@/redis/redis.service.js';
-
 import {
     DICTIONARY,
     DICTIONARY_CACHE,
     DICTIONARY_NAMES,
+    dictionaryCacheKey,
     type DictionaryName,
     type SimpleDictionaryName,
-} from './dictionary.constants.js';
-
-const ENTRY_SELECT = { id: true, code: true, name: true } as const;
-const DISTRICT_SELECT = { ...ENTRY_SELECT, regionId: true } as const;
-const ID_SELECT = { id: true } as const;
-const BY_NAME = { name: 'asc' } as const;
-
-export interface DictionaryEntry {
-    id: number;
-    code: string;
-    name: string;
-    regionId?: number;
-}
-
-export interface NewDictionaryEntry {
-    code: string;
-    name: string;
-}
-
-export interface NewDistrictEntry extends NewDictionaryEntry {
-    regionId: number;
-}
-
-export interface DictionaryEntryChanges {
-    code?: string;
-    name?: string;
-    regionId?: number;
-}
-
-export type Dictionaries = Record<DictionaryName, DictionaryEntry[]>;
-
-export class DictionaryEntryInUseError extends Error {}
-
-interface SimpleEntry {
-    id: number;
-    code: string;
-    name: string;
-}
-
-interface SimpleDictionaryDelegate {
-    findMany(args: { select: typeof ENTRY_SELECT; orderBy: typeof BY_NAME }): Promise<SimpleEntry[]>;
-    findUnique(args: { where: { id: number }; select: typeof ENTRY_SELECT }): Promise<SimpleEntry | null>;
-    create(args: { data: NewDictionaryEntry; select: typeof ENTRY_SELECT }): Promise<SimpleEntry>;
-    update(args: {
-        where: { id: number };
-        data: { code?: string; name?: string };
-        select: typeof ENTRY_SELECT;
-    }): Promise<SimpleEntry>;
-    delete(args: { where: { id: number }; select: typeof ID_SELECT }): Promise<{ id: number }>;
-}
-
-const cacheKey = (name: DictionaryName): string => `${DICTIONARY_CACHE.KEY_PREFIX}:${name}`;
+} from '@/dictionaries/constants/dictionary.constants.js';
+import { BY_NAME, DISTRICT_SELECT, ENTRY_SELECT, ID_SELECT } from '@/dictionaries/constants/dictionary.selects.js';
+import { DictionaryEntryInUseError } from '@/dictionaries/errors/dictionary-entry-in-use.error.js';
+import type {
+    Dictionaries,
+    DictionaryEntry,
+    DictionaryEntryChanges,
+    NewDictionaryEntry,
+    NewDistrictEntry,
+    SimpleDictionaryDelegate,
+} from '@/dictionaries/types/dictionary.types.js';
+import { Prisma } from '@/generated/prisma/client.js';
+import { PRISMA_ERROR_CODE } from '@/prisma/constants/prisma-error-code.js';
+import { PrismaService } from '@/prisma/prisma.service.js';
+import { RedisService } from '@/redis/redis.service.js';
 
 @Injectable()
 export class DictionaryRepository {
@@ -152,7 +111,7 @@ export class DictionaryRepository {
 
     private async readCache(names: readonly DictionaryName[]): Promise<(DictionaryEntry[] | null)[]> {
         try {
-            const values = await this.redis.mget(names.map(cacheKey));
+            const values = await this.redis.mget(names.map(dictionaryCacheKey));
             return values.map((value) => (value === null ? null : (JSON.parse(value) as DictionaryEntry[])));
         } catch (error: unknown) {
             this.logger.warn(`Dictionary cache read skipped: ${describeError(error)}`);
@@ -163,14 +122,14 @@ export class DictionaryRepository {
     private async loadAndCache(name: DictionaryName): Promise<DictionaryEntry[]> {
         const entries = await this.load(name);
         await this.redis
-            .set(cacheKey(name), JSON.stringify(entries), 'EX', DICTIONARY_CACHE.TTL_SECONDS)
+            .set(dictionaryCacheKey(name), JSON.stringify(entries), 'EX', DICTIONARY_CACHE.TTL_SECONDS)
             .catch((error: unknown) => this.logger.warn(`Dictionary cache write skipped: ${describeError(error)}`));
         return entries;
     }
 
     private async invalidate(name: DictionaryName): Promise<void> {
         await this.redis
-            .del(cacheKey(name))
+            .del(dictionaryCacheKey(name))
             .catch((error: unknown) => this.logger.warn(`Dictionary cache invalidation failed: ${describeError(error)}`));
     }
 }

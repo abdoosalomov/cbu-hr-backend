@@ -1,94 +1,21 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
+import { validationFailed } from '@/common/errors/validation-failed.exception.js';
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { Paginated } from '@/common/pagination/paginated.js';
-import { DICTIONARY, type DictionaryName } from '@/dictionaries/dictionary.constants.js';
+import { DICTIONARY, type DictionaryName } from '@/dictionaries/constants/dictionary.constants.js';
 import { DictionaryRepository } from '@/dictionaries/dictionary.repository.js';
+import type { CreateEmployeeDto } from '@/employees/dto/create-employee.dto.js';
+import type { EmployeesQueryDto } from '@/employees/dto/employees-query.dto.js';
+import type { UpdateEmployeeDto } from '@/employees/dto/update-employee.dto.js';
+import { EmployeeVersionConflictError } from '@/employees/errors/employee-version-conflict.error.js';
+import { isSameDocument, toEmployeeInput } from '@/employees/mappers/employee-input.mapper.js';
+import { collectEmployeeErrors, type EmployeeDraft, itemPath } from '@/employees/rules/employee.rules.js';
+import type { EmployeeInput, EmployeeListRecord, EmployeeRecord } from '@/employees/types/employee.types.js';
+import { businessToday } from '@/employees/utils/business-date.js';
+import { areAllKnown, type CodeLookup } from '@/employees/utils/code-lookup.js';
 
-import type { CreateEmployeeDto } from './dto/create-employee.dto.js';
-import type { EmployeesQueryDto } from './dto/employees-query.dto.js';
-import type { UpdateEmployeeDto } from './dto/update-employee.dto.js';
-import { BUSINESS_TIME_ZONE } from './employee.constants.js';
-import {
-    type EmployeeInput,
-    type EmployeeListRecord,
-    type EmployeeRecord,
-    EmployeeRepository,
-    EmployeeVersionConflictError,
-} from './employee.repository.js';
-import { collectEmployeeErrors, type EmployeeDraft, type FieldErrors, type IsoDate, itemPath } from './employee.rules.js';
-
-type CodeLookup = (id: number) => string | undefined;
-
-const ISO_DATE_LOCALE = 'en-CA';
-const todayFormatter = new Intl.DateTimeFormat(ISO_DATE_LOCALE, { timeZone: BUSINESS_TIME_ZONE });
-const today = (): IsoDate => todayFormatter.format(new Date());
-
-function toInput(dto: CreateEmployeeDto): EmployeeInput {
-    return {
-        lastName: dto.lastName,
-        firstName: dto.firstName,
-        middleName: dto.middleName ?? null,
-        birthDate: dto.birthDate,
-        gender: dto.gender,
-        birthCountryId: dto.birthCountryId,
-        birthDistrictId: dto.birthDistrictId ?? null,
-        birthPlace: dto.birthPlace ?? null,
-        nationalityId: dto.nationalityId,
-        citizenshipId: dto.citizenshipId,
-        maritalStatus: dto.maritalStatus,
-        pinfl: dto.pinfl ?? null,
-        documentTypeId: dto.documentTypeId,
-        documentNumber: dto.documentNumber,
-        documentIssuedBy: dto.documentIssuedBy,
-        documentIssueDate: dto.documentIssueDate,
-        documentExpiryDate: dto.documentExpiryDate,
-        phone: dto.phone,
-        phoneExtra: dto.phoneExtra ?? null,
-        email: dto.email ?? null,
-        residenceDistrictId: dto.residenceDistrictId,
-        residenceAddress: dto.residenceAddress,
-        departmentId: dto.departmentId,
-        positionId: dto.positionId,
-        employmentTypeId: dto.employmentTypeId,
-        hireDate: dto.hireDate,
-        educations: dto.educations.map((education) => ({
-            educationLevelId: education.educationLevelId,
-            institution: education.institution,
-            specialty: education.specialty ?? null,
-            startYear: education.startYear,
-            endYear: education.endYear ?? null,
-            diplomaNumber: education.diplomaNumber ?? null,
-        })),
-        workHistory: dto.workHistory.map((work) => ({
-            organization: work.organization,
-            position: work.position,
-            startDate: work.startDate,
-            endDate: work.endDate ?? null,
-        })),
-        relatives: dto.relatives.map((relative) => ({
-            relationTypeId: relative.relationTypeId,
-            lastName: relative.lastName,
-            firstName: relative.firstName,
-            middleName: relative.middleName ?? null,
-            birthDate: relative.birthDate,
-            workplace: relative.workplace ?? null,
-            phone: relative.phone ?? null,
-        })),
-        languages: dto.languages.map((language) => ({ languageId: language.languageId, level: language.level })),
-    };
-}
-
-const isSameDocument = (left: EmployeeInput, right: EmployeeInput): boolean =>
-    left.documentTypeId === right.documentTypeId &&
-    left.documentNumber === right.documentNumber &&
-    left.documentIssueDate === right.documentIssueDate &&
-    left.documentExpiryDate === right.documentExpiryDate;
-
-const areAllKnown = (codes: (string | undefined)[]): codes is string[] => codes.every((code) => code !== undefined);
-
-const invalid = (fields: FieldErrors): BadRequestException =>
-    new BadRequestException({ message: ERROR_MESSAGES.validation.failed, fields });
+import { EmployeeRepository } from './employee.repository.js';
 
 @Injectable()
 export class EmployeesService {
@@ -109,14 +36,14 @@ export class EmployeesService {
     }
 
     async create(dto: CreateEmployeeDto): Promise<EmployeeRecord> {
-        const input = toInput(dto);
+        const input = toEmployeeInput(dto);
         await this.assertValid(input, true);
         return this.employees.create(input);
     }
 
     async update(id: number, dto: UpdateEmployeeDto): Promise<EmployeeRecord> {
         const existing = await this.findById(id);
-        const input = toInput(dto);
+        const input = toEmployeeInput(dto);
         await this.assertValid(input, !isSameDocument(existing, input));
 
         try {
@@ -153,7 +80,7 @@ export class EmployeesService {
             documentCode === undefined ||
             !areAllKnown(relationCodes)
         ) {
-            throw invalid({
+            throw validationFailed({
                 ...(birthCountryCode === undefined && { birthCountryId: ERROR_MESSAGES.common.referenceNotFound }),
                 ...(citizenshipCode === undefined && { citizenshipId: ERROR_MESSAGES.common.referenceNotFound }),
                 ...(documentCode === undefined && { documentTypeId: ERROR_MESSAGES.common.referenceNotFound }),
@@ -177,8 +104,8 @@ export class EmployeesService {
                 birthDate: relative.birthDate,
             })),
         };
-        const errors = collectEmployeeErrors(draft, { today: today(), isDocumentChanged });
-        if (Object.keys(errors).length > 0) throw invalid(errors);
+        const errors = collectEmployeeErrors(draft, { today: businessToday(), isDocumentChanged });
+        if (Object.keys(errors).length > 0) throw validationFailed(errors);
     }
 
     private async codeLookup(name: DictionaryName): Promise<CodeLookup> {

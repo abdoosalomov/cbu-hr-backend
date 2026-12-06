@@ -1,7 +1,7 @@
 import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
-import { EMPLOYEE_LIMITS } from '@/employees/employee.constants.js';
+import { EMPLOYEE_LIMITS } from '@/employees/constants/employee.constants.js';
 import { LanguageLevel } from '@/generated/prisma/client.js';
 
 import { IsDictionaryId, IsIsoDate, IsPersonName, IsText, IsUzPhone } from './employee-validators.js';

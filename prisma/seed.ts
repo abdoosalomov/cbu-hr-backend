@@ -8,7 +8,7 @@ import countries from 'i18n-iso-countries';
 import { PrismaClient, UserRole, UserStatus } from '@/generated/prisma/client.js';
 import { validateSeedEnv } from '@/config/env.validation.js';
 import { BCRYPT_SALT } from '@/config/global-constants.js';
-import { DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/system-codes.js';
+import { DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/constants/system-codes.js';
 
 const require = createRequire(import.meta.url);
 countries.registerLocale(require('i18n-iso-countries/langs/ru.json'));

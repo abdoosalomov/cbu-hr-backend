@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { PageMetaDto } from '@/common/pagination/page-meta.dto.js';
-import type { UserStatusCounts } from '@/users/user.repository.js';
+import type { UserStatusCounts } from '@/users/types/user.types.js';
 
 export class UserStatusCountsDto implements UserStatusCounts {
     PENDING!: number;

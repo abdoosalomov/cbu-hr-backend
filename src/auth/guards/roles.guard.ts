@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import type { UserRole } from '@/generated/prisma/client.js';
-import type { AuthUser } from '@/auth/auth.types.js';
+import type { AuthUser } from '@/auth/types/auth.types.js';
 import { ROLES_KEY } from '@/auth/decorators/roles.decorator.js';
 
 @Injectable()

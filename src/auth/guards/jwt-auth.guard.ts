@@ -8,7 +8,7 @@ import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { AUTH_SCHEME } from '@/config/global-constants.js';
 import { UserStatus } from '@/generated/prisma/client.js';
 import { UserRepository } from '@/users/user.repository.js';
-import type { AuthUser, JwtPayload } from '@/auth/auth.types.js';
+import type { AuthUser, JwtPayload } from '@/auth/types/auth.types.js';
 import { IS_PUBLIC_KEY } from '@/auth/decorators/public.decorator.js';
 
 @Injectable()

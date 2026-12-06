@@ -1,45 +1,16 @@
 import { Injectable } from '@nestjs/common';
 
-import { type Prisma, type UserRole, UserStatus } from '@/generated/prisma/client.js';
+import { type UserRole, UserStatus } from '@/generated/prisma/client.js';
 import { PrismaService } from '@/prisma/prisma.service.js';
-
-const PUBLIC_USER_SELECT = {
-    id: true,
-    login: true,
-    fullName: true,
-    role: true,
-    status: true,
-    createdAt: true,
-} satisfies Prisma.UserSelect;
-
-const LOGIN_CANDIDATE_SELECT = {
-    id: true,
-    login: true,
-    fullName: true,
-    role: true,
-    status: true,
-    passwordHash: true,
-} satisfies Prisma.UserSelect;
-
-const SESSION_USER_SELECT = { id: true, login: true, role: true, status: true } satisfies Prisma.UserSelect;
-
-export type PublicUser = Prisma.UserGetPayload<{ select: typeof PUBLIC_USER_SELECT }>;
-export type LoginCandidate = Prisma.UserGetPayload<{ select: typeof LOGIN_CANDIDATE_SELECT }>;
-export type SessionUser = Prisma.UserGetPayload<{ select: typeof SESSION_USER_SELECT }>;
-
-export type UserStatusCounts = Record<UserStatus, number>;
-
-export interface NewUser {
-    login: string;
-    passwordHash: string;
-    fullName: string;
-}
-
-export interface UserListFilter {
-    status?: UserStatus;
-    page: number;
-    limit: number;
-}
+import { LOGIN_CANDIDATE_SELECT, PUBLIC_USER_SELECT, SESSION_USER_SELECT } from '@/users/constants/user.selects.js';
+import type {
+    LoginCandidate,
+    NewUser,
+    PublicUser,
+    SessionUser,
+    UserListFilter,
+    UserStatusCounts,
+} from '@/users/types/user.types.js';
 
 @Injectable()
 export class UserRepository {

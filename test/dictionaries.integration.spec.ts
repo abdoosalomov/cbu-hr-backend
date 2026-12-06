@@ -3,9 +3,11 @@ import { HttpStatus } from '@nestjs/common';
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { DictionariesController } from '@/dictionaries/dictionaries.controller.js';
 import { DictionariesService } from '@/dictionaries/dictionaries.service.js';
-import { DICTIONARY, DICTIONARY_NAMES, type DictionaryName } from '@/dictionaries/dictionary.constants.js';
-import { type DictionaryEntry, DictionaryEntryInUseError, DictionaryRepository } from '@/dictionaries/dictionary.repository.js';
-import { COUNTRY_CODE } from '@/dictionaries/system-codes.js';
+import { DICTIONARY, DICTIONARY_NAMES, type DictionaryName } from '@/dictionaries/constants/dictionary.constants.js';
+import { COUNTRY_CODE } from '@/dictionaries/constants/system-codes.js';
+import { DictionaryRepository } from '@/dictionaries/dictionary.repository.js';
+import { DictionaryEntryInUseError } from '@/dictionaries/errors/dictionary-entry-in-use.error.js';
+import type { DictionaryEntry } from '@/dictionaries/types/dictionary.types.js';
 
 import { apiPath, bearer, createIntegrationApp, type IntegrationApp, SESSION_USERS } from './integration-app.js';
 

@@ -121,12 +121,14 @@ src/
   auth/          login, registration, JWT and role guards
   users/         user management and approval
   dictionaries/  dictionaries CRUD with Redis cache
-  employees/     employee cards: DTOs, rules, repository, search
+  employees/     employee cards
   common/        response envelope, error filter, validation, pagination
   config/        environment validation, app configuration
   health/        health check
 test/            integration tests
 ```
+
+Every feature module keeps only `*.module.ts`, `*.controller.ts`, `*.service.ts` and `*.repository.ts` at its top level. Everything else lives in subfolders: `dto/`, `constants/`, `types/`, `rules/` (pure business rules with their tests), `mappers/`, `errors/`, `search/`, `pipes/`, `utils/`, `tests/` (service tests).
 
 ## CI
 

@@ -25,7 +25,7 @@ import {
 } from './config/global-constants.js';
 import { RedisModule } from './redis/redis.module.js';
 import { RedisService } from './redis/redis.service.js';
-import { RedisThrottlerStorage } from './redis/redis-throttler.storage.js';
+import { RedisThrottlerStorage } from './redis/throttler/redis-throttler.storage.js';
 
 @Module({
     imports: [

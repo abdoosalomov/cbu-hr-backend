@@ -1,16 +1,19 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
-import { DICTIONARY, type DictionaryName } from '@/dictionaries/dictionary.constants.js';
-import type { DictionaryEntry, DictionaryRepository } from '@/dictionaries/dictionary.repository.js';
-import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/system-codes.js';
+import { DICTIONARY, type DictionaryName } from '@/dictionaries/constants/dictionary.constants.js';
+import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/constants/system-codes.js';
+import type { DictionaryRepository } from '@/dictionaries/dictionary.repository.js';
+import type { DictionaryEntry } from '@/dictionaries/types/dictionary.types.js';
 import { Gender, LanguageLevel, MaritalStatus } from '@/generated/prisma/client.js';
 
-import type { CreateEmployeeDto } from './dto/create-employee.dto.js';
-import type { UpdateEmployeeDto } from './dto/update-employee.dto.js';
-import { EMPLOYEE_SORT, SORT_ORDER } from './employee.constants.js';
-import { type EmployeeRecord, type EmployeeRepository, EmployeeVersionConflictError } from './employee.repository.js';
-import { EmployeesService } from './employees.service.js';
+import { EMPLOYEE_SORT, SORT_ORDER } from '@/employees/constants/employee.constants.js';
+import type { CreateEmployeeDto } from '@/employees/dto/create-employee.dto.js';
+import type { UpdateEmployeeDto } from '@/employees/dto/update-employee.dto.js';
+import type { EmployeeRepository } from '@/employees/employee.repository.js';
+import { EmployeesService } from '@/employees/employees.service.js';
+import { EmployeeVersionConflictError } from '@/employees/errors/employee-version-conflict.error.js';
+import type { EmployeeRecord } from '@/employees/types/employee.types.js';
 
 const UZ_ID = 217;
 const PASSPORT_ID = 1;

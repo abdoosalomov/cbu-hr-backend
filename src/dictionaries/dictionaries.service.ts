@@ -2,18 +2,22 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 
-import { assertCanChangeCode, assertCanDelete, assertNoRegionId, isSystemEntry, requireRegionId } from './dictionaries.rules.js';
-import { DICTIONARY, type DictionaryName } from './dictionary.constants.js';
-import { type DictionaryEntry, DictionaryEntryInUseError, DictionaryRepository } from './dictionary.repository.js';
+import { DICTIONARY, type DictionaryName } from '@/dictionaries/constants/dictionary.constants.js';
+import { DictionaryEntryInUseError } from '@/dictionaries/errors/dictionary-entry-in-use.error.js';
+import { toDictionaryEntryDto as toDto } from '@/dictionaries/mappers/dictionary-entry.mapper.js';
+import {
+    assertCanChangeCode,
+    assertCanDelete,
+    assertNoRegionId,
+    requireRegionId,
+} from '@/dictionaries/rules/dictionaries.rules.js';
+import type { DictionaryEntry } from '@/dictionaries/types/dictionary.types.js';
+
+import { DictionaryRepository } from './dictionary.repository.js';
 import type { CreateDictionaryEntryDto } from './dto/create-dictionary-entry.dto.js';
 import type { DictionariesDto } from './dto/dictionaries.dto.js';
 import type { DictionaryEntryDto } from './dto/dictionary-entry.dto.js';
 import type { UpdateDictionaryEntryDto } from './dto/update-dictionary-entry.dto.js';
-
-const toDto = (name: DictionaryName, entry: DictionaryEntry): DictionaryEntryDto => ({
-    ...entry,
-    isSystem: isSystemEntry(name, entry),
-});
 
 @Injectable()
 export class DictionariesService {

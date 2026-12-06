@@ -28,4 +28,6 @@ export type SortOrder = (typeof SORT_ORDER)[keyof typeof SORT_ORDER];
 
 export const EMPLOYEE_CACHE = { KEY_PREFIX: 'employee', TTL_SECONDS: 600 } as const;
 
+export const employeeCacheKey = (id: number): string => `${EMPLOYEE_CACHE.KEY_PREFIX}:${id}`;
+
 export const BUSINESS_TIME_ZONE = 'Asia/Tashkent';

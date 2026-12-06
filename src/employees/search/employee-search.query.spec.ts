@@ -1,5 +1,5 @@
 import type { EmployeesQueryDto } from '@/employees/dto/employees-query.dto.js';
-import { EMPLOYEE_SORT, SORT_ORDER } from '@/employees/employee.constants.js';
+import { EMPLOYEE_SORT, SORT_ORDER } from '@/employees/constants/employee.constants.js';
 import { LanguageLevel } from '@/generated/prisma/client.js';
 
 import { buildEmployeeOrderBy, buildEmployeeWhere } from './employee-search.query.js';

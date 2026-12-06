@@ -2,7 +2,7 @@ import { HttpStatus } from '@nestjs/common';
 
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
 import { UserRole, UserStatus } from '@/generated/prisma/client.js';
-import type { PublicUser } from '@/users/user.repository.js';
+import type { PublicUser } from '@/users/types/user.types.js';
 import { UsersController } from '@/users/users.controller.js';
 import { UsersService } from '@/users/users.service.js';
 

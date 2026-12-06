@@ -18,3 +18,5 @@ export type SimpleDictionaryName = Exclude<DictionaryName, typeof DICTIONARY.DIS
 export const DICTIONARY_NAMES: readonly DictionaryName[] = Object.values(DICTIONARY);
 
 export const DICTIONARY_CACHE = { KEY_PREFIX: 'dict', TTL_SECONDS: 3600 } as const;
+
+export const dictionaryCacheKey = (name: DictionaryName): string => `${DICTIONARY_CACHE.KEY_PREFIX}:${name}`;

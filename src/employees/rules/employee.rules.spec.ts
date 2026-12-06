@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@/common/messages/error-messages.js';
-import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/system-codes.js';
+import { COUNTRY_CODE, DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/constants/system-codes.js';
 import { Gender, MaritalStatus } from '@/generated/prisma/client.js';
 
 import { collectEmployeeErrors, type EmployeeDraft, type RuleContext } from './employee.rules.js';

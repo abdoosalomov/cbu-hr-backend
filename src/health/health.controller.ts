@@ -9,7 +9,7 @@ import { EnvironmentVariables } from '@/config/env.validation.js';
 import { DEFAULT_THROTTLER, HEALTH_PATH } from '@/config/global-constants.js';
 import { PrismaService } from '@/prisma/prisma.service.js';
 import { RedisService } from '@/redis/redis.service.js';
-import { HEALTH_INDICATOR } from './health.constants.js';
+import { HEALTH_INDICATOR } from '@/health/constants/health.constants.js';
 
 @ApiTags('health')
 @Public()

@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpStatus, Param, Patch, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { MANAGER_ROLES } from '@/auth/auth.constants.js';
-import type { AuthUser } from '@/auth/auth.types.js';
+import { MANAGER_ROLES } from '@/auth/constants/auth.constants.js';
+import type { AuthUser } from '@/auth/types/auth.types.js';
 import { CurrentUser } from '@/auth/decorators/current-user.decorator.js';
 import { Roles } from '@/auth/decorators/roles.decorator.js';
 import type { Paginated } from '@/common/pagination/paginated.js';

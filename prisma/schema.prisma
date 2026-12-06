@@ -3,10 +3,12 @@ generator client {
     output              = "../src/generated/prisma"
     moduleFormat        = "esm"
     importFileExtension = "js"
+    previewFeatures     = ["postgresqlExtensions"]
 }
 
 datasource db {
-    provider = "postgresql"
+    provider   = "postgresql"
+    extensions = [pg_trgm]
 }
 
 model Nationality {
@@ -252,6 +254,9 @@ model Employee {
     languages             EmployeeLanguage[]
 
     @@unique([citizenshipId, documentNumber])
+    @@index([lastName(ops: raw("gin_trgm_ops"))], type: Gin)
+    @@index([firstName(ops: raw("gin_trgm_ops"))], type: Gin)
+    @@index([middleName(ops: raw("gin_trgm_ops"))], type: Gin)
     @@map("employee")
 }
 

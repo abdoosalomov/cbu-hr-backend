@@ -16,7 +16,12 @@ export const RELATION_TYPE_CODE = {
     SISTER: 'SISTER',
 } as const;
 
+export const COUNTRY_CODE = {
+    UZBEKISTAN: 'UZ',
+} as const;
+
 export const SYSTEM_CODES: Partial<Record<DictionaryName, readonly string[]>> = {
+    [DICTIONARY.COUNTRY]: Object.values(COUNTRY_CODE),
     [DICTIONARY.DOCUMENT_TYPE]: Object.values(DOCUMENT_TYPE_CODE),
     [DICTIONARY.RELATION_TYPE]: Object.values(RELATION_TYPE_CODE),
 };

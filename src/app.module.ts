@@ -13,6 +13,7 @@ import { ResponseEnvelopeInterceptor } from './common/interceptors/response-enve
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { DictionariesModule } from './dictionaries/dictionaries.module.js';
+import { EmployeesModule } from './employees/employees.module.js';
 import { ERROR_MESSAGES } from './common/messages/error-messages.js';
 import {
     DEFAULT_THROTTLER,
@@ -45,6 +46,7 @@ import { RedisThrottlerStorage } from './redis/redis-throttler.storage.js';
         AuthModule,
         UsersModule,
         DictionariesModule,
+        EmployeesModule,
         HealthModule,
         LoggerModule.forRootAsync({
             inject: [ConfigService],

@@ -7,5 +7,6 @@ import { DictionaryRepository } from './dictionary.repository.js';
 @Module({
     controllers: [DictionariesController],
     providers: [DictionariesService, DictionaryRepository],
+    exports: [DictionaryRepository],
 })
 export class DictionariesModule {}

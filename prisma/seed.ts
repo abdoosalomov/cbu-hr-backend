@@ -9,6 +9,7 @@ import { PrismaClient, UserRole, UserStatus } from '@/generated/prisma/client.js
 import { validateSeedEnv } from '@/config/env.validation.js';
 import { BCRYPT_SALT } from '@/config/global-constants.js';
 import { DOCUMENT_TYPE_CODE, RELATION_TYPE_CODE } from '@/dictionaries/constants/system-codes.js';
+import { SOATO_DISTRICTS, SOATO_REGIONS, regionCodeOf } from './data/soato.js';
 
 const require = createRequire(import.meta.url);
 countries.registerLocale(require('i18n-iso-countries/langs/ru.json'));
@@ -115,83 +116,6 @@ const LANGUAGES: DictionaryRow[] = [
     { code: 'zh', name: 'Китайский' },
 ];
 
-const REGIONS: DictionaryRow[] = [
-    { code: 'QOR', name: 'Республика Каракалпакстан' },
-    { code: 'AND', name: 'Андижанская область' },
-    { code: 'BUX', name: 'Бухарская область' },
-    { code: 'JIZ', name: 'Джизакская область' },
-    { code: 'QAS', name: 'Кашкадарьинская область' },
-    { code: 'NAV', name: 'Навоийская область' },
-    { code: 'NAM', name: 'Наманганская область' },
-    { code: 'SAM', name: 'Самаркандская область' },
-    { code: 'SUR', name: 'Сурхандарьинская область' },
-    { code: 'SIR', name: 'Сырдарьинская область' },
-    { code: 'TKT', name: 'Ташкентская область' },
-    { code: 'FER', name: 'Ферганская область' },
-    { code: 'XOR', name: 'Хорезмская область' },
-    { code: 'TAS', name: 'г. Ташкент' },
-];
-
-interface DistrictRow extends DictionaryRow {
-    region: string;
-}
-
-const DISTRICTS: DistrictRow[] = [
-    { region: 'TAS', code: 'TAS-ALM', name: 'Алмазарский район' },
-    { region: 'TAS', code: 'TAS-BEK', name: 'Бектемирский район' },
-    { region: 'TAS', code: 'TAS-MIR', name: 'Мирабадский район' },
-    { region: 'TAS', code: 'TAS-MUL', name: 'Мирзо-Улугбекский район' },
-    { region: 'TAS', code: 'TAS-SER', name: 'Сергелийский район' },
-    { region: 'TAS', code: 'TAS-UCH', name: 'Учтепинский район' },
-    { region: 'TAS', code: 'TAS-CHI', name: 'Чиланзарский район' },
-    { region: 'TAS', code: 'TAS-SHA', name: 'Шайхантахурский район' },
-    { region: 'TAS', code: 'TAS-YUN', name: 'Юнусабадский район' },
-    { region: 'TAS', code: 'TAS-YAK', name: 'Яккасарайский район' },
-    { region: 'TAS', code: 'TAS-YAS', name: 'Яшнабадский район' },
-    { region: 'TKT', code: 'TKT-TAS', name: 'Ташкентский район' },
-    { region: 'TKT', code: 'TKT-ZAN', name: 'Зангиатинский район' },
-    { region: 'TKT', code: 'TKT-KIB', name: 'Кибрайский район' },
-    { region: 'TKT', code: 'TKT-CHI', name: 'Чиназский район' },
-    { region: 'TKT', code: 'TKT-PSK', name: 'Пскентский район' },
-    { region: 'SAM', code: 'SAM-SAM', name: 'г. Самарканд' },
-    { region: 'SAM', code: 'SAM-KAT', name: 'Каттакурганский район' },
-    { region: 'SAM', code: 'SAM-URG', name: 'Ургутский район' },
-    { region: 'SAM', code: 'SAM-JAM', name: 'Джамбайский район' },
-    { region: 'BUX', code: 'BUX-BUX', name: 'г. Бухара' },
-    { region: 'BUX', code: 'BUX-GIJ', name: 'Гиждуванский район' },
-    { region: 'BUX', code: 'BUX-KAG', name: 'Каганский район' },
-    { region: 'AND', code: 'AND-AND', name: 'г. Андижан' },
-    { region: 'AND', code: 'AND-ASA', name: 'Асакинский район' },
-    { region: 'AND', code: 'AND-MAR', name: 'Мархаматский район' },
-    { region: 'FER', code: 'FER-FER', name: 'г. Фергана' },
-    { region: 'FER', code: 'FER-KOK', name: 'г. Коканд' },
-    { region: 'FER', code: 'FER-MAR', name: 'Маргиланский район' },
-    { region: 'NAM', code: 'NAM-NAM', name: 'г. Наманган' },
-    { region: 'NAM', code: 'NAM-CHU', name: 'Чустский район' },
-    { region: 'NAM', code: 'NAM-PAP', name: 'Папский район' },
-    { region: 'NAV', code: 'NAV-NAV', name: 'г. Навои' },
-    { region: 'NAV', code: 'NAV-ZAR', name: 'г. Зарафшан' },
-    { region: 'NAV', code: 'NAV-KAR', name: 'Карманинский район' },
-    { region: 'QAS', code: 'QAS-KAR', name: 'г. Карши' },
-    { region: 'QAS', code: 'QAS-SHA', name: 'г. Шахрисабз' },
-    { region: 'QAS', code: 'QAS-KIT', name: 'Китабский район' },
-    { region: 'SUR', code: 'SUR-TER', name: 'г. Термез' },
-    { region: 'SUR', code: 'SUR-DEN', name: 'Денауский район' },
-    { region: 'SUR', code: 'SUR-SHE', name: 'Шерабадский район' },
-    { region: 'JIZ', code: 'JIZ-JIZ', name: 'г. Джизак' },
-    { region: 'JIZ', code: 'JIZ-GAL', name: 'Галляаральский район' },
-    { region: 'JIZ', code: 'JIZ-ZAA', name: 'Зааминский район' },
-    { region: 'SIR', code: 'SIR-GUL', name: 'г. Гулистан' },
-    { region: 'SIR', code: 'SIR-YAN', name: 'г. Янгиер' },
-    { region: 'SIR', code: 'SIR-SIR', name: 'Сырдарьинский район' },
-    { region: 'XOR', code: 'XOR-URG', name: 'г. Ургенч' },
-    { region: 'XOR', code: 'XOR-KHI', name: 'г. Хива' },
-    { region: 'XOR', code: 'XOR-KHA', name: 'Хазараспский район' },
-    { region: 'QOR', code: 'QOR-NUK', name: 'г. Нукус' },
-    { region: 'QOR', code: 'QOR-KHO', name: 'г. Ходжейли' },
-    { region: 'QOR', code: 'QOR-CHI', name: 'Чимбайский район' },
-];
-
 type UpsertDelegate = {
     upsert: (args: {
         where: { code: string };
@@ -219,7 +143,7 @@ async function seedDictionaries(): Promise<void> {
     await upsertDictionary(prisma.language, LANGUAGES);
 
     const regions = await Promise.all(
-        REGIONS.map((region) =>
+        SOATO_REGIONS.map((region) =>
             prisma.region.upsert({
                 where: { code: region.code },
                 update: { name: region.name },
@@ -231,9 +155,9 @@ async function seedDictionaries(): Promise<void> {
     const regionIds = new Map(regions.map((row) => [row.code, row.id]));
 
     await Promise.all(
-        DISTRICTS.map((district) => {
-            const regionId = regionIds.get(district.region);
-            if (!regionId) throw new Error(`Unknown region code: ${district.region}`);
+        SOATO_DISTRICTS.map((district) => {
+            const regionId = regionIds.get(regionCodeOf(district.code));
+            if (!regionId) throw new Error(`Unknown region for district code: ${district.code}`);
 
             return prisma.district.upsert({
                 where: { code: district.code },
@@ -245,7 +169,7 @@ async function seedDictionaries(): Promise<void> {
 
     console.log(
         `Dictionaries seeded: ${NATIONALITIES.length} nationalities, ${countryRows.length} countries, ` +
-            `${REGIONS.length} regions, ${DISTRICTS.length} districts`,
+            `${SOATO_REGIONS.length} regions, ${SOATO_DISTRICTS.length} districts`,
     );
 }
 

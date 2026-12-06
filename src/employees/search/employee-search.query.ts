@@ -21,7 +21,7 @@ const ORDER_BY: Record<EmployeeSort, (order: Prisma.SortOrder) => OrderBy[]> = {
 
 const LIKE_WILDCARDS = /[\\%_]/g;
 
-const escapeLike = (value: string): string => value.replace(LIKE_WILDCARDS, '\\$&');
+const escapeLike = (value: string): string => value.replace(LIKE_WILDCARDS, String.raw`\$&`);
 
 const startsWith = (value: string | undefined): Prisma.StringFilter | undefined =>
     value ? { startsWith: escapeLike(value), mode: INSENSITIVE } : undefined;

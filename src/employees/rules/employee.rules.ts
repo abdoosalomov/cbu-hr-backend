@@ -5,11 +5,10 @@ import { Gender, MaritalStatus } from '@/generated/prisma/client.js';
 import { EMPLOYEE_RULES } from '@/employees/constants/employee.constants.js';
 import type { CreateEmployeeDto } from '@/employees/dto/create-employee.dto.js';
 
-export type IsoDate = string;
 export type FieldErrors = Record<string, string>;
 
 export interface EmployeeDraft {
-    birthDate: IsoDate;
+    birthDate: string;
     gender: Gender;
     maritalStatus: MaritalStatus;
     birthCountryCode: string;
@@ -19,19 +18,19 @@ export interface EmployeeDraft {
     pinfl: string | null;
     documentTypeCode: string;
     documentNumber: string;
-    documentIssueDate: IsoDate;
-    documentExpiryDate: IsoDate;
+    documentIssueDate: string;
+    documentExpiryDate: string;
     phone: string;
     phoneExtra: string | null;
-    hireDate: IsoDate;
+    hireDate: string;
     educations: { startYear: number; endYear: number | null }[];
-    workHistory: { startDate: IsoDate; endDate: IsoDate | null }[];
-    relatives: { relationCode: string; birthDate: IsoDate }[];
+    workHistory: { startDate: string; endDate: string | null }[];
+    relatives: { relationCode: string; birthDate: string }[];
     languages: { languageId: number }[];
 }
 
 export interface RuleContext {
-    today: IsoDate;
+    today: string;
     isDocumentChanged: boolean;
 }
 
@@ -41,10 +40,14 @@ type ItemField<L extends ListField> = keyof CreateEmployeeDto[L][number] & strin
 
 const MESSAGES = ERROR_MESSAGES.employees;
 const UZ_DOCUMENT_NUMBER = /^[A-Z]{2}\d{7}$/;
-const CITIZEN_DOCUMENT_TYPES: readonly string[] = [DOCUMENT_TYPE_CODE.UZ_PASSPORT, DOCUMENT_TYPE_CODE.UZ_ID_CARD];
-const SINGLE_RELATIONS: readonly string[] = [RELATION_TYPE_CODE.FATHER, RELATION_TYPE_CODE.MOTHER, RELATION_TYPE_CODE.SPOUSE];
-const PARENT_RELATIONS: readonly string[] = [RELATION_TYPE_CODE.FATHER, RELATION_TYPE_CODE.MOTHER];
-const CHILD_RELATIONS: readonly string[] = [RELATION_TYPE_CODE.SON, RELATION_TYPE_CODE.DAUGHTER];
+const CITIZEN_DOCUMENT_TYPES: ReadonlySet<string> = new Set([DOCUMENT_TYPE_CODE.UZ_PASSPORT, DOCUMENT_TYPE_CODE.UZ_ID_CARD]);
+const SINGLE_RELATIONS: ReadonlySet<string> = new Set([
+    RELATION_TYPE_CODE.FATHER,
+    RELATION_TYPE_CODE.MOTHER,
+    RELATION_TYPE_CODE.SPOUSE,
+]);
+const PARENT_RELATIONS: ReadonlySet<string> = new Set([RELATION_TYPE_CODE.FATHER, RELATION_TYPE_CODE.MOTHER]);
+const CHILD_RELATIONS: ReadonlySet<string> = new Set([RELATION_TYPE_CODE.SON, RELATION_TYPE_CODE.DAUGHTER]);
 
 const PINFL_CENTURY_AND_GENDER: Record<string, { century: number; gender: Gender }> = {
     '1': { century: 1800, gender: Gender.M },
@@ -57,9 +60,9 @@ const PINFL_CENTURY_AND_GENDER: Record<string, { century: number; gender: Gender
 
 export const itemPath = <L extends ListField>(list: L, index: number, field: ItemField<L>): string => `${list}.${index}.${field}`;
 
-const yearOf = (date: IsoDate): number => Number(date.slice(0, 4));
+const yearOf = (date: string): number => Number(date.slice(0, 4));
 
-function shiftDate(date: IsoDate, { years = 0, months = 0 }: { years?: number; months?: number }): IsoDate {
+function shiftDate(date: string, { years = 0, months = 0 }: { years?: number; months?: number }): string {
     const shifted = new Date(Date.UTC(yearOf(date) + years, Number(date.slice(5, 7)) - 1 + months, Number(date.slice(8, 10))));
     return shifted.toISOString().slice(0, 10);
 }
@@ -94,7 +97,7 @@ function checkDocument(draft: EmployeeDraft, { today, isDocumentChanged }: RuleC
     const isCitizen = draft.citizenshipCode === COUNTRY_CODE.UZBEKISTAN;
     const errors: TopLevelErrors = {};
 
-    if (isCitizen && !CITIZEN_DOCUMENT_TYPES.includes(draft.documentTypeCode)) {
+    if (isCitizen && !CITIZEN_DOCUMENT_TYPES.has(draft.documentTypeCode)) {
         errors.documentTypeId = MESSAGES.documentTypeForCitizen;
     } else if (!isCitizen && draft.documentTypeCode !== DOCUMENT_TYPE_CODE.FOREIGN_PASSPORT) {
         errors.documentTypeId = MESSAGES.documentTypeForForeigner;
@@ -164,7 +167,7 @@ function checkWorkOverlaps(draft: EmployeeDraft, { today }: RuleContext): FieldE
         .toSorted((left, right) => left.startDate.localeCompare(right.startDate));
 
     const errors: FieldErrors = {};
-    let latestEnd: IsoDate | undefined;
+    let latestEnd: string | undefined;
     for (const period of periods) {
         if (latestEnd !== undefined && period.startDate <= latestEnd) {
             errors[itemPath('workHistory', period.index, 'startDate')] = MESSAGES.workPeriodsOverlap;
@@ -183,16 +186,16 @@ function checkRelatives(draft: EmployeeDraft, { today }: RuleContext): FieldErro
         const relation = itemPath('relatives', index, 'relationTypeId');
         const birth = itemPath('relatives', index, 'birthDate');
 
-        if (SINGLE_RELATIONS.includes(relationCode) && seen.has(relationCode)) errors[relation] = MESSAGES.relativeLimitOne;
+        if (SINGLE_RELATIONS.has(relationCode) && seen.has(relationCode)) errors[relation] = MESSAGES.relativeLimitOne;
         else if (relationCode === RELATION_TYPE_CODE.SPOUSE && draft.maritalStatus !== MaritalStatus.MARRIED) {
             errors[relation] = MESSAGES.spouseRequiresMarried;
         }
         seen.add(relationCode);
 
         if (birthDate > today) errors[birth] = MESSAGES.dateInFuture;
-        else if (PARENT_RELATIONS.includes(relationCode) && birthDate > youngestParentBirthDate) {
+        else if (PARENT_RELATIONS.has(relationCode) && birthDate > youngestParentBirthDate) {
             errors[birth] = MESSAGES.parentTooYoung;
-        } else if (CHILD_RELATIONS.includes(relationCode) && birthDate <= draft.birthDate) {
+        } else if (CHILD_RELATIONS.has(relationCode) && birthDate <= draft.birthDate) {
             errors[birth] = MESSAGES.childNotYounger;
         }
     });

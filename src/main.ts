@@ -4,8 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import { EnvironmentVariables } from './config/env.validation.js';
 import { Logger as PinoLogger } from 'nestjs-pino';
 import { Logger } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { configureApp } from './config/configure-app.js';
+import { buildOpenApiDocument } from './config/openapi.js';
 import { DOCS_ROUTE, HTTP_HEADER } from './config/global-constants.js';
 
 async function bootstrap() {
@@ -23,13 +24,8 @@ async function bootstrap() {
         exposedHeaders: [HTTP_HEADER.REQUEST_ID, HTTP_HEADER.RETRY_AFTER],
     });
 
-    const swaggerConfig = new DocumentBuilder()
-        .setTitle('CBU HR API')
-        .setDescription('Employee personnel card: registration, search, view and edit')
-        .setVersion(config.get('APP_COMMIT', { infer: true }))
-        .addBearerAuth()
-        .build();
-    SwaggerModule.setup(DOCS_ROUTE, app, () => SwaggerModule.createDocument(app, swaggerConfig));
+    const commit = config.get('APP_COMMIT', { infer: true });
+    SwaggerModule.setup(DOCS_ROUTE, app, () => buildOpenApiDocument(app, commit));
 
     await app.listen(PORT);
     new Logger('Bootstrap').log(`App running on port: ${PORT}`);

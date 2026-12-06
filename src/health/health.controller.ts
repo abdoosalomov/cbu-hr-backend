@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService, HealthIndicatorService, PrismaHealthIndicator } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Public } from '@/auth/decorators/public.decorator.js';
@@ -27,6 +27,7 @@ export class HealthController {
     ) {}
 
     @Get()
+    @ApiOperation({ summary: 'Liveness check: database, Redis (degraded, not down, when unavailable) and the running commit' })
     @HealthCheck()
     check() {
         return this.health.check([

@@ -1,0 +1,3033 @@
+{
+    "openapi": "3.0.0",
+    "paths": {
+        "/api/auth/register": {
+            "post": {
+                "operationId": "AuthController_register",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RegisterResponseDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicts with existing data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded, see the Retry-After header",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Self-registration: account is created as VIEWER + PENDING and waits for admin approval",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "operationId": "AuthController_login",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LoginResponseDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded, see the Retry-After header",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Returns a JWT. 401: wrong login or password. 403: account pending approval or blocked",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "operationId": "AuthController_me",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResponseDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Profile of the current user, taken from the database, not from the token",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/users": {
+            "get": {
+                "operationId": "UsersController_findMany",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "PENDING",
+                                "ACTIVE",
+                                "BLOCKED"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UserResponseDto"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/UsersPageMetaDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List system users, optionally filtered by status (e.g. PENDING to see who waits for approval)",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/api/users/{id}/status": {
+            "patch": {
+                "operationId": "UsersController_updateStatus",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserStatusDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResponseDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Approve or block a user. ADMIN may manage only VIEWERs; nobody may change their own status",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/api/users/{id}/role": {
+            "patch": {
+                "operationId": "UsersController_updateRole",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserRoleDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResponseDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Switch a user between VIEWER and ADMIN. SUPERADMIN only",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/api/dictionaries": {
+            "get": {
+                "operationId": "DictionariesController_findAll",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DictionariesDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "All 11 dictionaries for the employee form in one response, served from the Redis cache",
+                "tags": [
+                    "dictionaries"
+                ]
+            }
+        },
+        "/api/dictionaries/{name}": {
+            "get": {
+                "operationId": "DictionariesController_findByName",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "enum": [
+                                "nationality",
+                                "country",
+                                "region",
+                                "district",
+                                "document-type",
+                                "department",
+                                "position",
+                                "employment-type",
+                                "education-level",
+                                "relation-type",
+                                "language"
+                            ],
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DictionaryEntryDto"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "One dictionary, sorted by name",
+                "tags": [
+                    "dictionaries"
+                ]
+            },
+            "post": {
+                "operationId": "DictionariesController_create",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "enum": [
+                                "nationality",
+                                "country",
+                                "region",
+                                "district",
+                                "document-type",
+                                "department",
+                                "position",
+                                "employment-type",
+                                "education-level",
+                                "relation-type",
+                                "language"
+                            ],
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateDictionaryEntryDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicts with existing data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Add a value. regionId is required for district and forbidden elsewhere",
+                "tags": [
+                    "dictionaries"
+                ]
+            }
+        },
+        "/api/dictionaries/{name}/{id}": {
+            "patch": {
+                "operationId": "DictionariesController_update",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "enum": [
+                                "nationality",
+                                "country",
+                                "region",
+                                "district",
+                                "document-type",
+                                "department",
+                                "position",
+                                "employment-type",
+                                "education-level",
+                                "relation-type",
+                                "language"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateDictionaryEntryDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicts with existing data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Rename a value or change its code. System document and relation type codes cannot change",
+                "tags": [
+                    "dictionaries"
+                ]
+            },
+            "delete": {
+                "operationId": "DictionariesController_delete",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "enum": [
+                                "nationality",
+                                "country",
+                                "region",
+                                "district",
+                                "document-type",
+                                "department",
+                                "position",
+                                "employment-type",
+                                "education-level",
+                                "relation-type",
+                                "language"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicts with existing data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Delete a value. 409 if it is a system value or is used by employee cards",
+                "tags": [
+                    "dictionaries"
+                ]
+            }
+        },
+        "/api/employees": {
+            "get": {
+                "operationId": "EmployeesController_search",
+                "parameters": [
+                    {
+                        "name": "lastName",
+                        "required": false,
+                        "in": "query",
+                        "description": "Starts with, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "firstName",
+                        "required": false,
+                        "in": "query",
+                        "description": "Starts with, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "middleName",
+                        "required": false,
+                        "in": "query",
+                        "description": "Starts with, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "email",
+                        "required": false,
+                        "in": "query",
+                        "description": "Starts with, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "birthPlace",
+                        "required": false,
+                        "in": "query",
+                        "description": "Contains, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentIssuedBy",
+                        "required": false,
+                        "in": "query",
+                        "description": "Contains, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "residenceAddress",
+                        "required": false,
+                        "in": "query",
+                        "description": "Contains, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "pinfl",
+                        "required": false,
+                        "in": "query",
+                        "description": "Exact match",
+                        "schema": {
+                            "pattern": "^\\d{14}$",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentNumber",
+                        "required": false,
+                        "in": "query",
+                        "description": "Exact match",
+                        "schema": {
+                            "pattern": "^[A-Z0-9]{5,20}$",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "phone",
+                        "required": false,
+                        "in": "query",
+                        "description": "Exact match against the main or the extra phone",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "personnelNumber",
+                        "required": false,
+                        "in": "query",
+                        "description": "Exact match",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "institution",
+                        "required": false,
+                        "in": "query",
+                        "description": "Contains, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "specialty",
+                        "required": false,
+                        "in": "query",
+                        "description": "Contains, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "workOrganization",
+                        "required": false,
+                        "in": "query",
+                        "description": "Previous organization, contains, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "workPosition",
+                        "required": false,
+                        "in": "query",
+                        "description": "Position at a previous organization, contains, case-insensitive",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "languageLevel",
+                        "required": false,
+                        "in": "query",
+                        "description": "This level or higher; NATIVE is the highest",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "A1",
+                                "A2",
+                                "B1",
+                                "B2",
+                                "C1",
+                                "C2",
+                                "NATIVE"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sortBy",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": "lastName",
+                            "type": "string",
+                            "enum": [
+                                "lastName",
+                                "personnelNumber",
+                                "hireDate",
+                                "birthDate",
+                                "createdAt"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sortOrder",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": "asc",
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "gender",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "M",
+                                "F"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "maritalStatus",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "SINGLE",
+                                "MARRIED",
+                                "DIVORCED",
+                                "WIDOWED"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "birthCountryId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "birthRegionId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "birthDistrictId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "nationalityId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "citizenshipId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "documentTypeId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "residenceRegionId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "residenceDistrictId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "departmentId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "positionId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "employmentTypeId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "birthDateFrom",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "birthDateTo",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "hireDateFrom",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "hireDateTo",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentIssueDateFrom",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentIssueDateTo",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentExpiryDateFrom",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "documentExpiryDateTo",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "educationLevelId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "languageId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/EmployeeListItemDto"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/PageMetaDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Search by any card field, filters are combined with AND. Names and email match by prefix, free text by substring",
+                "tags": [
+                    "employees"
+                ]
+            },
+            "post": {
+                "operationId": "EmployeesController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateEmployeeDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EmployeeDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicts with existing data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Create a card with all child lists in one transaction",
+                "tags": [
+                    "employees"
+                ]
+            }
+        },
+        "/api/employees/{id}": {
+            "get": {
+                "operationId": "EmployeesController_findById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EmployeeDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Full card with education, work history, relatives and languages. Served from the Redis cache",
+                "tags": [
+                    "employees"
+                ]
+            },
+            "put": {
+                "operationId": "EmployeesController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateEmployeeDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/EmployeeDto"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicts with existing data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Replace the whole card. 409 if version does not match: someone else saved first",
+                "tags": [
+                    "employees"
+                ]
+            },
+            "delete": {
+                "operationId": "EmployeesController_delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    },
+                    "400": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Delete a card together with its child lists",
+                "tags": [
+                    "employees"
+                ]
+            }
+        },
+        "/api/health": {
+            "get": {
+                "operationId": "HealthController_check",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "The Health Check is successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/TerminusHealthCheckResult"
+                                        }
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "enum": [
+                                                "ok",
+                                                "degraded"
+                                            ],
+                                            "example": "ok"
+                                        },
+                                        "error": {
+                                            "example": {}
+                                        },
+                                        "details": {
+                                            "example": {
+                                                "database": {
+                                                    "status": "up",
+                                                    "responseTime": 12
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The Health Check is not successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/TerminusHealthCheckResult"
+                                        }
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "enum": [
+                                                "error",
+                                                "shutting_down"
+                                            ],
+                                            "example": "error"
+                                        },
+                                        "error": {
+                                            "example": {
+                                                "redis": {
+                                                    "status": "down",
+                                                    "message": "Could not connect",
+                                                    "responseTime": 3005
+                                                }
+                                            }
+                                        },
+                                        "details": {
+                                            "example": {
+                                                "database": {
+                                                    "status": "up",
+                                                    "responseTime": 12
+                                                },
+                                                "redis": {
+                                                    "status": "down",
+                                                    "message": "Could not connect",
+                                                    "responseTime": 3005
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Liveness check: database, Redis (degraded, not down, when unavailable) and the running commit",
+                "tags": [
+                    "health"
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "CBU HR API",
+        "description": "Employee personnel card: registration, search, view and edit",
+        "version": "1.0.0",
+        "contact": {}
+    },
+    "tags": [],
+    "servers": [],
+    "components": {
+        "securitySchemes": {
+            "bearer": {
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "type": "http"
+            }
+        },
+        "schemas": {
+            "RegisterResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "number"
+                    },
+                    "login": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "login"
+                ]
+            },
+            "RegisterDto": {
+                "type": "object",
+                "properties": {
+                    "login": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9._-]{3,50}$"
+                    },
+                    "password": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 72
+                    },
+                    "fullName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                    }
+                },
+                "required": [
+                    "login",
+                    "password",
+                    "fullName"
+                ]
+            },
+            "ErrorBodyDto": {
+                "type": "object",
+                "properties": {
+                    "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Present only on validation and uniqueness errors: field name → what is wrong with it",
+                        "example": {
+                            "login": "От 3 до 50 символов: латиница, цифры, точка, дефис, подчёркивание"
+                        }
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "ErrorResponseDto": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorBodyDto"
+                    }
+                },
+                "required": [
+                    "error"
+                ]
+            },
+            "LoginUserDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "number"
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "fullName": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "SUPERADMIN",
+                            "ADMIN",
+                            "VIEWER"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "login",
+                    "fullName",
+                    "role"
+                ]
+            },
+            "LoginResponseDto": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "description": "JWT access token. Send it as `Authorization: Bearer <token>`."
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/LoginUserDto"
+                    }
+                },
+                "required": [
+                    "token",
+                    "user"
+                ]
+            },
+            "LoginDto": {
+                "type": "object",
+                "properties": {
+                    "login": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72
+                    }
+                },
+                "required": [
+                    "login",
+                    "password"
+                ]
+            },
+            "UserResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "number"
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "fullName": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "enum": [
+                            "SUPERADMIN",
+                            "ADMIN",
+                            "VIEWER"
+                        ],
+                        "type": "string"
+                    },
+                    "status": {
+                        "enum": [
+                            "PENDING",
+                            "ACTIVE",
+                            "BLOCKED"
+                        ],
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "login",
+                    "fullName",
+                    "role",
+                    "status",
+                    "createdAt"
+                ]
+            },
+            "UserStatusCountsDto": {
+                "type": "object",
+                "properties": {
+                    "PENDING": {
+                        "type": "number"
+                    },
+                    "ACTIVE": {
+                        "type": "number"
+                    },
+                    "BLOCKED": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "PENDING",
+                    "ACTIVE",
+                    "BLOCKED"
+                ]
+            },
+            "UsersPageMetaDto": {
+                "type": "object",
+                "properties": {
+                    "statusCounts": {
+                        "description": "Number of users in each status, regardless of the status filter",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/UserStatusCountsDto"
+                            }
+                        ]
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "page": {
+                        "type": "number"
+                    },
+                    "limit": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "statusCounts",
+                    "total",
+                    "page",
+                    "limit"
+                ]
+            },
+            "UpdateUserStatusDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "ACTIVE",
+                            "BLOCKED"
+                        ]
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "UpdateUserRoleDto": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "VIEWER",
+                            "ADMIN"
+                        ]
+                    }
+                },
+                "required": [
+                    "role"
+                ]
+            },
+            "DictionaryEntryDto": {
+                "type": "object",
+                "properties": {
+                    "isSystem": {
+                        "type": "boolean",
+                        "description": "System value: the code cannot change and the value cannot be deleted"
+                    },
+                    "regionId": {
+                        "type": "number",
+                        "description": "Present only in the district dictionary"
+                    },
+                    "id": {
+                        "type": "number"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "isSystem",
+                    "id",
+                    "code",
+                    "name"
+                ]
+            },
+            "DictionariesDto": {
+                "type": "object",
+                "properties": {
+                    "nationality": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "country": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "region": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "district": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "documentType": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "department": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "position": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "employmentType": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "educationLevel": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "relationType": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    },
+                    "language": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DictionaryEntryDto"
+                        }
+                    }
+                },
+                "required": [
+                    "nationality",
+                    "country",
+                    "region",
+                    "district",
+                    "documentType",
+                    "department",
+                    "position",
+                    "employmentType",
+                    "educationLevel",
+                    "relationType",
+                    "language"
+                ]
+            },
+            "CreateDictionaryEntryDto": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,20}$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                    },
+                    "regionId": {
+                        "type": "number",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "code",
+                    "name"
+                ]
+            },
+            "UpdateDictionaryEntryDto": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,20}$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                    },
+                    "regionId": {
+                        "type": "number",
+                        "minimum": 1
+                    }
+                }
+            },
+            "EmployeeListItemDto": {
+                "type": "object",
+                "properties": {
+                    "personnelNumber": {
+                        "type": "number",
+                        "description": "Generated by the database, read-only. Shown with leading zeros: 000123"
+                    },
+                    "id": {
+                        "type": "number"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "middleName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "birthDate": {
+                        "type": "string"
+                    },
+                    "departmentId": {
+                        "type": "number"
+                    },
+                    "positionId": {
+                        "type": "number"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "hireDate": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "personnelNumber",
+                    "id",
+                    "lastName",
+                    "firstName",
+                    "birthDate",
+                    "departmentId",
+                    "positionId",
+                    "phone",
+                    "hireDate"
+                ]
+            },
+            "PageMetaDto": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "number"
+                    },
+                    "page": {
+                        "type": "number"
+                    },
+                    "limit": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "total",
+                    "page",
+                    "limit"
+                ]
+            },
+            "EducationDto": {
+                "type": "object",
+                "properties": {
+                    "educationLevelId": {
+                        "type": "number"
+                    },
+                    "institution": {
+                        "type": "string"
+                    },
+                    "specialty": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "startYear": {
+                        "type": "number",
+                        "minimum": 1900,
+                        "maximum": 2100
+                    },
+                    "endYear": {
+                        "type": "number",
+                        "nullable": true,
+                        "minimum": 1900,
+                        "maximum": 2100
+                    },
+                    "diplomaNumber": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "educationLevelId",
+                    "institution",
+                    "startYear"
+                ]
+            },
+            "WorkHistoryDto": {
+                "type": "object",
+                "properties": {
+                    "organization": {
+                        "type": "string"
+                    },
+                    "position": {
+                        "type": "string"
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "organization",
+                    "position",
+                    "startDate"
+                ]
+            },
+            "RelativeDto": {
+                "type": "object",
+                "properties": {
+                    "relationTypeId": {
+                        "type": "number"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "middleName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "birthDate": {
+                        "type": "string"
+                    },
+                    "workplace": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "relationTypeId",
+                    "lastName",
+                    "firstName",
+                    "birthDate"
+                ]
+            },
+            "LanguageDto": {
+                "type": "object",
+                "properties": {
+                    "languageId": {
+                        "type": "number"
+                    },
+                    "level": {
+                        "type": "string",
+                        "enum": [
+                            "A1",
+                            "A2",
+                            "B1",
+                            "B2",
+                            "C1",
+                            "C2",
+                            "NATIVE"
+                        ]
+                    }
+                },
+                "required": [
+                    "languageId",
+                    "level"
+                ]
+            },
+            "EmployeeDto": {
+                "type": "object",
+                "properties": {
+                    "personnelNumber": {
+                        "type": "number",
+                        "description": "Generated by the database, read-only. Shown with leading zeros: 000123"
+                    },
+                    "version": {
+                        "type": "number",
+                        "description": "Send it back in PUT to detect concurrent edits"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "id": {
+                        "type": "number"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "middleName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "birthDate": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "enum": [
+                            "M",
+                            "F"
+                        ],
+                        "type": "string"
+                    },
+                    "birthCountryId": {
+                        "type": "number"
+                    },
+                    "birthDistrictId": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "birthPlace": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "nationalityId": {
+                        "type": "number"
+                    },
+                    "citizenshipId": {
+                        "type": "number"
+                    },
+                    "maritalStatus": {
+                        "enum": [
+                            "SINGLE",
+                            "MARRIED",
+                            "DIVORCED",
+                            "WIDOWED"
+                        ],
+                        "type": "string"
+                    },
+                    "pinfl": {
+                        "type": "string",
+                        "nullable": true,
+                        "pattern": "^\\d{14}$"
+                    },
+                    "documentTypeId": {
+                        "type": "number"
+                    },
+                    "documentNumber": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9]{5,20}$"
+                    },
+                    "documentIssuedBy": {
+                        "type": "string"
+                    },
+                    "documentIssueDate": {
+                        "type": "string"
+                    },
+                    "documentExpiryDate": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "phoneExtra": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100,
+                        "format": "email"
+                    },
+                    "residenceDistrictId": {
+                        "type": "number"
+                    },
+                    "residenceAddress": {
+                        "type": "string"
+                    },
+                    "departmentId": {
+                        "type": "number"
+                    },
+                    "positionId": {
+                        "type": "number"
+                    },
+                    "employmentTypeId": {
+                        "type": "number"
+                    },
+                    "hireDate": {
+                        "type": "string"
+                    },
+                    "educations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EducationDto"
+                        }
+                    },
+                    "workHistory": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkHistoryDto"
+                        }
+                    },
+                    "relatives": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelativeDto"
+                        }
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LanguageDto"
+                        }
+                    }
+                },
+                "required": [
+                    "personnelNumber",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "id",
+                    "lastName",
+                    "firstName",
+                    "birthDate",
+                    "gender",
+                    "birthCountryId",
+                    "nationalityId",
+                    "citizenshipId",
+                    "maritalStatus",
+                    "documentTypeId",
+                    "documentNumber",
+                    "documentIssuedBy",
+                    "documentIssueDate",
+                    "documentExpiryDate",
+                    "phone",
+                    "residenceDistrictId",
+                    "residenceAddress",
+                    "departmentId",
+                    "positionId",
+                    "employmentTypeId",
+                    "hireDate",
+                    "educations",
+                    "workHistory",
+                    "relatives",
+                    "languages"
+                ]
+            },
+            "CreateEmployeeDto": {
+                "type": "object",
+                "properties": {
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "middleName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "birthDate": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "M",
+                            "F"
+                        ]
+                    },
+                    "birthCountryId": {
+                        "type": "number"
+                    },
+                    "birthDistrictId": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "birthPlace": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "nationalityId": {
+                        "type": "number"
+                    },
+                    "citizenshipId": {
+                        "type": "number"
+                    },
+                    "maritalStatus": {
+                        "type": "string",
+                        "enum": [
+                            "SINGLE",
+                            "MARRIED",
+                            "DIVORCED",
+                            "WIDOWED"
+                        ]
+                    },
+                    "pinfl": {
+                        "type": "string",
+                        "nullable": true,
+                        "pattern": "^\\d{14}$"
+                    },
+                    "documentTypeId": {
+                        "type": "number"
+                    },
+                    "documentNumber": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9]{5,20}$"
+                    },
+                    "documentIssuedBy": {
+                        "type": "string"
+                    },
+                    "documentIssueDate": {
+                        "type": "string"
+                    },
+                    "documentExpiryDate": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "phoneExtra": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100,
+                        "format": "email"
+                    },
+                    "residenceDistrictId": {
+                        "type": "number"
+                    },
+                    "residenceAddress": {
+                        "type": "string"
+                    },
+                    "departmentId": {
+                        "type": "number"
+                    },
+                    "positionId": {
+                        "type": "number"
+                    },
+                    "employmentTypeId": {
+                        "type": "number"
+                    },
+                    "hireDate": {
+                        "type": "string"
+                    },
+                    "educations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EducationDto"
+                        }
+                    },
+                    "workHistory": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkHistoryDto"
+                        }
+                    },
+                    "relatives": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelativeDto"
+                        }
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LanguageDto"
+                        }
+                    }
+                },
+                "required": [
+                    "lastName",
+                    "firstName",
+                    "birthDate",
+                    "gender",
+                    "birthCountryId",
+                    "nationalityId",
+                    "citizenshipId",
+                    "maritalStatus",
+                    "documentTypeId",
+                    "documentNumber",
+                    "documentIssuedBy",
+                    "documentIssueDate",
+                    "documentExpiryDate",
+                    "phone",
+                    "residenceDistrictId",
+                    "residenceAddress",
+                    "departmentId",
+                    "positionId",
+                    "employmentTypeId",
+                    "hireDate",
+                    "educations",
+                    "workHistory",
+                    "relatives",
+                    "languages"
+                ]
+            },
+            "UpdateEmployeeDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number",
+                        "minimum": 1,
+                        "description": "Version of the card the form was opened with. A mismatch means someone else saved first: 409"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "middleName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "birthDate": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "enum": [
+                            "M",
+                            "F"
+                        ],
+                        "type": "string"
+                    },
+                    "birthCountryId": {
+                        "type": "number"
+                    },
+                    "birthDistrictId": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "birthPlace": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "nationalityId": {
+                        "type": "number"
+                    },
+                    "citizenshipId": {
+                        "type": "number"
+                    },
+                    "maritalStatus": {
+                        "enum": [
+                            "SINGLE",
+                            "MARRIED",
+                            "DIVORCED",
+                            "WIDOWED"
+                        ],
+                        "type": "string"
+                    },
+                    "pinfl": {
+                        "type": "string",
+                        "nullable": true,
+                        "pattern": "^\\d{14}$"
+                    },
+                    "documentTypeId": {
+                        "type": "number"
+                    },
+                    "documentNumber": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9]{5,20}$"
+                    },
+                    "documentIssuedBy": {
+                        "type": "string"
+                    },
+                    "documentIssueDate": {
+                        "type": "string"
+                    },
+                    "documentExpiryDate": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "phoneExtra": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 100,
+                        "format": "email"
+                    },
+                    "residenceDistrictId": {
+                        "type": "number"
+                    },
+                    "residenceAddress": {
+                        "type": "string"
+                    },
+                    "departmentId": {
+                        "type": "number"
+                    },
+                    "positionId": {
+                        "type": "number"
+                    },
+                    "employmentTypeId": {
+                        "type": "number"
+                    },
+                    "hireDate": {
+                        "type": "string"
+                    },
+                    "educations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EducationDto"
+                        }
+                    },
+                    "workHistory": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkHistoryDto"
+                        }
+                    },
+                    "relatives": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelativeDto"
+                        }
+                    },
+                    "languages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LanguageDto"
+                        }
+                    }
+                },
+                "required": [
+                    "version",
+                    "lastName",
+                    "firstName",
+                    "birthDate",
+                    "gender",
+                    "birthCountryId",
+                    "nationalityId",
+                    "citizenshipId",
+                    "maritalStatus",
+                    "documentTypeId",
+                    "documentNumber",
+                    "documentIssuedBy",
+                    "documentIssueDate",
+                    "documentExpiryDate",
+                    "phone",
+                    "residenceDistrictId",
+                    "residenceAddress",
+                    "departmentId",
+                    "positionId",
+                    "employmentTypeId",
+                    "hireDate",
+                    "educations",
+                    "workHistory",
+                    "relatives",
+                    "languages"
+                ]
+            },
+            "TerminusHealthIndicatorResult": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "up",
+                            "degraded",
+                            "down"
+                        ],
+                        "description": "The status of this health indicator"
+                    },
+                    "responseTime": {
+                        "type": "number",
+                        "description": "Time the health indicator took to respond, in ms"
+                    },
+                    "cachedResponse": {
+                        "type": "boolean",
+                        "description": "Whether this result was served from the cache"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "TerminusHealthCheckResult": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "error",
+                            "ok",
+                            "degraded",
+                            "shutting_down"
+                        ],
+                        "example": "ok"
+                    },
+                    "info": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                                },
+                                {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            ]
+                        },
+                        "example": {
+                            "database": {
+                                "status": "up",
+                                "responseTime": 12
+                            }
+                        },
+                        "nullable": true
+                    },
+                    "error": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                                },
+                                {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            ]
+                        },
+                        "example": {},
+                        "nullable": true
+                    },
+                    "details": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                                },
+                                {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            ]
+                        },
+                        "example": {
+                            "database": {
+                                "status": "up",
+                                "responseTime": 12
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "status",
+                    "details"
+                ]
+            }
+        }
+    }
+}

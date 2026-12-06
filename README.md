@@ -87,6 +87,7 @@ The application validates its variables on startup and refuses to start if a req
 | `npm test` | Unit and integration tests (Vitest), no database needed |
 | `npm run test:cov` | Tests with a coverage report |
 | `npm run format` | Format with Prettier |
+| `npm run docs:openapi` | Build and regenerate `openapi.json` from the code (needs `.env`, no database) |
 | `npx prisma migrate deploy` | Apply database migrations |
 | `npx prisma db seed` | Fill dictionaries and create the superadmin if missing |
 
@@ -111,20 +112,25 @@ All responses use one envelope: `{ "data": ... }`, `{ "data": [...], "meta": { "
 | `PATCH /api/users/:id/role` | `SUPERADMIN` |
 | `GET /api/health` | Public |
 
-Full contract with request and response schemas: Swagger at `/api/docs`.
+Full contract with request and response schemas:
+
+- **Swagger UI** at `/api/docs` on a running server (the raw document is at `/api/docs-json`).
+- **[`openapi.json`](openapi.json)** in this repository: the same OpenAPI 3 document, readable without running anything and importable into Postman or Insomnia. It is generated from the code by `npm run docs:openapi`, which boots the application in Nest preview mode (no database or Redis connection), so it never drifts from the controllers and DTOs. Regenerate it after changing the API.
 
 ## Project structure
 
 ```
-prisma/          schema, migrations, seed
+prisma/          schema, migrations, seed (dictionaries, SOATO regions and districts in data/)
+openapi.json     generated API documentation
 src/
   auth/          login, registration, JWT and role guards
   users/         user management and approval
   dictionaries/  dictionaries CRUD with Redis cache
   employees/     employee cards
   common/        response envelope, error filter, validation, pagination
-  config/        environment validation, app configuration
+  config/        environment validation, app and OpenAPI configuration
   health/        health check
+  scripts/       command-line tools (OpenAPI generation)
 test/            integration tests
 ```
 
